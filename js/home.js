@@ -93,8 +93,8 @@ export class Home {
   // ---- and now and then somebody else comes by, behind his back
   visit(dt) {
     const u = this.ufo; if (!u) return; const p = u.g.position, z = -2.05, edge = this.half * (this.dist - z) / this.dist + 1;
-    if (!u.on) { if (!this.done || this.busy || calm.matches || (u.wait -= dt) > 0) return; Object.assign(u, { on: true, t: 0, side: Math.random() < .5 ? -1 : 1, shy: Math.random() < .7, vx: 0, vy: 0, vr: 0, vturn: 0, r: 0, turn: 0, spin: 0, x: 0, y: 1.9 + Math.random() * .4, look: 0 }); u.x = -u.side * edge; u.g.visible = true; }
-    u.t += dt; const { t, side } = u, beside = this.tall ? .80 : 1.12; let to = side * (edge + 3), high = 2.15 + Math.sin(t * .9) * .15, pull = 5; u.look = 0;
+    if (!u.on) { if (!this.done || this.busy || calm.matches || (u.wait -= dt) > 0) return; Object.assign(u, { on: true, t: 0, side: this.tall || Math.random() < .5 ? -1 : 1, shy: Math.random() < .7, vx: 0, vy: 0, vr: 0, vturn: 0, r: 0, turn: 0, spin: 0, x: 0, y: 1.9 + Math.random() * .4, look: 0 }); u.x = -u.side * edge; u.g.visible = true; }
+    u.t += dt; const { t, side } = u, beside = this.tall ? 1.04 : 1.12; let to = side * (edge + 3), high = 2.15 + Math.sin(t * .9) * .15, pull = 5; u.look = 0;
     if (u.hit) { pull = 26; high = 3.4; } else if (u.shy) {                              // he peeks over his shoulder, and is on the other side before he has looked
       if (t < 2.6) to = -side * beside; else if (t < 4.6) { to = -side * (beside - .10); high = 2.42; u.look = t > 3.7 ? -side : 0; } else if (t < 7.0) { to = side * beside; high = t < 5.2 ? 1.75 : 2.38; pull = 22; u.look = t < 5.5 ? -side : t > 6.1 ? side : 0; } else { pull = 16; u.look = t < 8 ? side : 0; }
       if (t < 7.0 && t > 4.6) pull = 22; else if (t < 4.6) pull = 9;

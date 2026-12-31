@@ -26,6 +26,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .top nav { display: flex; gap: 28px; opacity: 0; visibility: hidden; transition: opacity .2s var(--ease), visibility .2s; }
 .top nav a { padding: 8px 0; border-bottom: 2px solid transparent; transition: border-color .12s var(--ease); }
 .top nav a:hover, .top nav a:focus-visible { border-color: currentColor; outline: none; }
+.logo { width: 28px; height: 28px; fill: currentColor; stroke: none; } .top nav { align-items: center; } .top nav .steam { padding: 8px; margin-right: -8px; border: 0; transition: transform .12s var(--ease); } .top nav .steam:hover { transform: translateY(-2px); } .top nav .steam:focus-visible { outline: 4px solid currentColor; outline-offset: 0; border-radius: var(--pressed); }
 .top .back { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px 0 12px; font: 400 20px/1 Lilita, sans-serif; }
 
 .btn, .back, .turns button { background: var(--text); color: var(--on); border-radius: var(--pressed); transition: background-color .12s var(--ease), color .12s var(--ease), transform .08s var(--ease); }
@@ -61,10 +62,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 [data-room='skins'] .all { display: block; }
 #plan { position: fixed; inset: 0; z-index: 3; overflow: auto; overscroll-behavior: contain; padding: 108px var(--edge) 64px; background: #1b0f36; color: var(--paper); opacity: 0; visibility: hidden; transition: opacity .2s var(--ease), visibility .2s; }
 .plan #plan { opacity: 1; visibility: visible; } .plan .top { z-index: 4; background: #1b0f36; } .plan .turns { visibility: hidden; }
-#plan { scrollbar-width: thin; scrollbar-color: #6d5aa0 transparent; } .plan #plan { display: grid; } #plan { grid-template-columns: repeat(5, 1fr); gap: 48px 20px; align-content: start; }
-#plan div, #plan ul { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; } #plan .two { grid-column: span 2; } #plan .three { grid-column: span 3; }
-#plan h3 { grid-column: 1 / -1; font: 400 24px/1 Lilita, sans-serif; margin-bottom: 16px; }
-#plan ul { list-style: none; padding: 0; row-gap: 28px; }
+#plan { scrollbar-width: thin; scrollbar-color: #6d5aa0 transparent; } #plan ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 28px 20px; }
 #plan a { display: block; text-decoration: none; text-align: center; border-radius: var(--pressed); }
 #plan img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; transition: transform .2s var(--ease); } #plan a:hover img, #plan a:focus-visible img { transform: translateY(-4px); }
 #plan a { position: relative; } #plan i { position: absolute; left: 66%; top: 0; width: 44px; height: 44px; display: grid; place-items: center; background: #ffc22e; color: #3a1168; border-radius: 24px 21px 25px 20px; font: 400 20px/1 Lilita, sans-serif; }
@@ -76,10 +74,10 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 [data-room='home'] .home-only.in, [data-room]:not([data-room='home']) .room-only, .card.on, .top nav.in, [data-room]:not([data-room='home']) .top nav { opacity: 1; visibility: visible; }
 body.moving[data-room] .home-only, body.moving[data-room] .room-only, body.moving .card, body.moving[data-room] .top nav, body.close .card, body.close[data-room] .top nav { opacity: 0; visibility: hidden; }
 
-@media (max-width: 1100px) { #plan { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1240px) { #plan ul { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 940px) { .skin dl { position: static; margin-top: 20px; } }
 @media (max-width: 760px) {
-  #plan { grid-template-columns: repeat(2, 1fr); gap: 36px 12px; padding-top: 88px; } #plan ul { row-gap: 20px; } #plan .three { grid-column: 1 / -1; }
+  #plan { padding-top: 76px; } #plan ul { grid-template-columns: repeat(2, 1fr); gap: 20px 12px; }
   :root { --edge: 16px; } body { font-size: 16px; } .top { height: 64px; } .who { max-width: 10em; line-height: 1.2; } .top nav { gap: 20px; }
   .card h2 { font-size: 36px; margin-bottom: 8px; } .btn { margin-top: 16px; }
   .skin dl { margin-top: 16px; gap: 16px; } .skin dd { font-size: 20px; line-height: 24px; } .turns button { width: 48px; height: 48px; }
