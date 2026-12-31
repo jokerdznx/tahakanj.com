@@ -74,14 +74,15 @@ function rosette() {                             // number one in the world, pin
 }
 
 const FLAT = [0, 0, Math.PI / 2 - .32], OVER = [0, Math.PI, Math.PI / 2 - .32, 'ZYX'];             // knives are stored standing up. The Ursus has its name on the other side
-// the museum, in the order one walks through it: name, wall, disc, how wide, and what is special about hanging it
+const inCase = who => ({ slab: true, reach: 1.2, make: () => slabbed(who), sway: t => new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(t * .9) * .20, Math.sin(t * .7) * .52, 0)) });      // it leans about more than a gun, so that the holo plays
+// the museum, in the order one walks through it: name, wall, disc, how wide, and what is special about hanging it (tall: its share of a phone's width)
 const PIECES = [
-  ['rox', '#141b52', '#8d35e2', 2.95, { reach: 1.2, make: slabbed, sway: t => new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(t * .9) * .20, Math.sin(t * .7) * .52, 0)) }],
+  ['rox', '#141b52', '#8d35e2', 2.95, inCase('rox')],
   ['deagle', '#3a1168', '#ff6fd0', 3.7], ['usps', '#6a1024', '#f0552d', 4.5], ['ak-midnight', '#43210a', '#ff9d2e', 5.4], ['glock', '#171046', '#f7d24a', 3.3], ['mp7', '#0b3b3a', '#46cdb8', 4.2], ['mac10', '#0e2a56', '#ffd84a', 3.1], ['tec9', '#0d3b28', '#1fb883', 3.7], ['p90', '#4b0f33', '#ff8fb8', 4.7], ['mp9', '#41190f', '#ffe2b8', 4.7],
   ['sawedoff', '#07383f', '#ff7a2f', 5.0, { first: true }], ['bizon', '#2e2c33', '#f4f1e6', 5.2, { first: true }],
-  ['m4a4', '#123118', '#ffd21f', 5.3], ['galil', '#2b1257', '#ffbf2e', 5.3], ['ump45', '#3c0e1c', '#e9b44c', 5.0],
-  ['ak-neon', '#10124a', '#18d3c5', 5.4], ['m4a1s', '#46112c', '#ffb3c7', 5.6], ['ssg08', '#231038', '#ffe04a', 5.7], ['awp', '#0c2946', '#57c7ff', 5.9], ['sg553', '#1a3a1c', '#b6e34b', 5.3],
-  ['nomad', '#3d0b24', '#f3e9d8', 4.3, { axis: 2, tilt: FLAT }], ['ursus', '#0a2b45', '#ff6d4d', 4.5, { axis: 2, tilt: OVER }], ['gloves', '#3b210d', '#f7b267', 3.7],
+  ['m4a4', '#123118', '#ffd21f', 5.3], ['p250', '#470b22', '#cfe07a', 3.4], ['galil', '#2b1257', '#ffbf2e', 5.3], ['ump45', '#3c0e1c', '#e9b44c', 5.0],
+  ['ak-neon', '#10124a', '#18d3c5', 5.4], ['m4a1s', '#46112c', '#ffb3c7', 5.6], ['ssg08', '#231038', '#ffe04a', 5.7], ['awp', '#0c2946', '#57c7ff', 5.9], ['cloud9', '#0a3a68', '#f2f7fb', 2.95, inCase('cloud9')], ['sg553', '#1a3a1c', '#b6e34b', 5.3],
+  ['nomad', '#3d0b24', '#f3e9d8', 4.3, { axis: 2, tilt: FLAT }], ['ursus', '#0a2b45', '#ff6d4d', 4.5, { axis: 2, tilt: OVER }], ['gloves', '#3b210d', '#f7b267', 3.7], ['pin', '#16323b', '#d9304a', 2.8, { reach: 1.2, tall: .58, sway: t => new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(t * .8) * .16, Math.sin(t * .62) * .42, 0)) }],
 ];
 export class Skins extends Show {
   constructor(app) {
@@ -106,7 +107,7 @@ export class Skins extends Show {
     const n = this.items.length, i = this.index(key), d = i - this.i; this.i = i; if (at_once) this.slide = i; else if (Math.abs(d) > n / 2) this.slide += n * Math.sign(d); if (Math.abs(this.slide - i) > 2) this.slide = i - 2 * Math.sign(i - this.slide); this.q.identity(); this.w.set(0, at_once ? 3 : 7 * Math.sign(d || 1), 0); this.free = 0; this.near = 1;
     const mine = this.want(i); const still = () => this.i === i; mine.then(async () => { if (!still()) return; this.tidy(); await this.want(i + 1); if (still()) await this.want(i - 1); if (still() && this.items[i].own) sharpen(this.items[i].own.box, this.app.renderer, still); }); if (at_once) await Promise.race([mine, new Promise(f => setTimeout(f, 2500))]);
   }
-  fit(t) { if (!t.own || !this.seen) return; const s = t.own.size, long = s[t.axis], high = t.axis === 1 ? s[2] : s[1]; t.size = Math.min(t.wide, this.seen.w * (t.key === 'rox' ? .95 : t.own.swing?.userData.back ? (this.tall ? .60 : .74) : this.tall ? .90 : .84), long / Math.max(high, .001) * this.seen.h * .60) / long; t.y = this.tall ? .75 : .42; }
+  fit(t) { if (!t.own || !this.seen) return; const s = t.own.size, long = s[t.axis], high = t.axis === 1 ? s[2] : s[1]; t.size = Math.min(t.wide, this.seen.w * (t.slab ? .95 : t.own.swing?.userData.back ? (this.tall ? .60 : .74) : this.tall ? t.tall || .90 : .84), long / Math.max(high, .001) * this.seen.h * .60) / long; t.y = this.tall ? .75 : .42; }
   wheel(d, x, y) { this.near = Math.min(4.6, Math.max(1, this.near * Math.exp(-d * .0016))); this.fx = x * this.seen.w / 2; this.fy = y * this.seen.h / 2 - (this.item.y || 0); }
   gap() { return this.side; }
   apart(dt) {                                   // the neighbours stand clear of the one in front, however long it is, and of a charm that hangs out at the back

@@ -7,12 +7,12 @@ export const SHINE = { value: 1.7 }, KEY = { value: new THREE.Vector3(-.45, .64,
 const NEW = /[?&]v=/.test(location.search) ? { cache: 'no-cache' } : {};      // ?v=1 asks for everything again, while working on it
 const V = (x, y, z) => new THREE.Vector3(x, y, z), held = new Map(), HALF = /^(?!stk|slab|module|chain).*-(paint|orm|mask|normal)$/;
 
-// ---- pictures. how: c colour, r repeats, n unmixed. Each belongs to the pieces that use it and goes when the last of them goes
+// ---- pictures. how: c colour, r repeats, n unmixed, l mixed but never made smaller. Each belongs to the pieces that use it and goes when the last of them goes
 const open_ = (name, half) => fetch(file(`tex/${half && HALF.test(name) ? 's/' : ''}${name}.webp`), NEW).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
 export function pic(name, how = '', box) {
   const key = name + ' ' + how; let h = held.get(key);
   if (!h) {
-    const t = new THREE.Texture(); t.flipY = false; t.anisotropy = 16; if (how.includes('c')) t.colorSpace = THREE.SRGBColorSpace; if (how.includes('r')) t.wrapS = t.wrapT = THREE.RepeatWrapping; if (how.includes('n')) { t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.NearestFilter; }
+    const t = new THREE.Texture(); t.flipY = false; t.anisotropy = 16; if (how.includes('c')) t.colorSpace = THREE.SRGBColorSpace; if (how.includes('r')) t.wrapS = t.wrapT = THREE.RepeatWrapping; if (how.includes('n')) { t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.NearestFilter; } if (how.includes('l')) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }
     h = { t, name, sharp: !HALF.test(name), users: new Set(), ready: open_(name, true).then(i => { t.image = i; t.needsUpdate = true; return t; }) }; held.set(key, h);
   }
   if (box) { h.users.add(box); box.wait.push(h.ready); } else h.users.add('page'); return h.t;
@@ -48,7 +48,7 @@ const SAME = { 'stk-skadoodle-gold-lift': 'stk-skadoodle-foil-lift' };
 function dress(s, box, { stickers = [], quick = 1, front = '1.' }) {     // the uniforms and lines for a row of stickers
   const names = {}, need = (kind, file, how) => { const f = SAME[file] || file; if (!names[f]) { names[f] = 'uS' + Object.keys(names).length; s.uniforms[names[f]] = { value: pic(f, how, box) }; } return names[f]; }; let lines = '', kinds = new Set();
   stickers.forEach((k, i) => {
-    kinds.add(k.kind); const a = need('art', k.art + '-art', 'c'), lift = k.flat ? null : need('lift', k.art + '-lift', ''), fx = k.kind === 'holo' ? need('fx', k.art + '-fx', 'n') : k.kind === 'glitter' ? need('fx', k.art + '-fx', '') : null, sp = k.kind === 'holo' ? need('sp', k.art + '-spectrum', 'cr') : null;
+    kinds.add(k.kind); const a = need('art', k.art + '-art', 'c'), lift = k.flat ? null : need('lift', k.art + '-lift', ''), fx = k.kind === 'holo' ? need('fx', k.art + '-fx', k.soft ? 'l' : 'n') : k.kind === 'glitter' ? need('fx', k.art + '-fx', '') : null, sp = k.kind === 'holo' ? need('sp', k.art + '-spectrum', 'cr') : null;
     lines += `{ vec2 st = spot_( vTwo, uAt[ ${i} ] ), dx = dFdx( st ), dy = dFdy( st ); mat3 T = frame_( - vViewPosition, flat_, dx, dy ); float there = in_( st ) * ${front};
       if ( there > 0. ) { vec4 c = textureGrad( ${a}, st, dx * .5, dy * .5 ); there *= c.a; cover_ = max( cover_, there ); vec3 up = flat_; float grit = ${k.rough.toFixed(3)};
         ${lift ? `{ vec3 u = textureGrad( ${lift}, st, dx * .6, dy * .6 ).rgb; vec2 n = u.xy * 2. - 1.; up = normalize( T * vec3( n, sqrt( max( .0001, 1. - dot( n, n ) ) ) ) ); grit = u.z; }` : ''}
@@ -85,7 +85,8 @@ export function coat(box, { paint, orm, normal = null, mask = null }, { fx = {},
 }
 
 const metal = (o = {}) => new THREE.MeshPhysicalMaterial({ color: '#c9ccd6', roughness: .3, metalness: 1, envMap: page.light, ...o }), glass = () => new THREE.MeshPhysicalMaterial({ envMap: page.light, color: '#0b0d14', roughness: .06, metalness: .2, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.7 }), mesh = (g, m) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; };
-const ROX = { art: 'stk-rox-holo', kind: 'holo', at: [0, 0, 1], turn: 0, rough: .098, flat: true }, FRONT = 'step( vOne.x, .4975 ) * step( .396, vOne.y )', slab = (box, quick, coat_) => [coat(box, { paint: 'slab-paint', orm: 'slab-orm', normal: 'slab-normal' }, { stickers: [ROX], quick, front: FRONT, clearcoat: coat_, clearcoatRoughness: .1, grain: 0 }), metal()];
+// soft: its holo map is one smooth field, so it may be mixed; in the others quite different fields lie side by side
+const CASE = { rox: ['stk-rox-holo', 'slab-paint'], cloud9: ['stk-cloud9-holo', 'slab-cloud9-paint'] }, holo = art => ({ art, kind: 'holo', at: [0, 0, 1], turn: 0, rough: .098, flat: true, soft: art === 'stk-cloud9-holo' }), ROX = holo('stk-rox-holo'), FRONT = 'step( vOne.x, .4975 ) * step( .396, vOne.y )', slab = (box, quick, coat_, [art, paint] = CASE.rox) => [coat(box, { paint, orm: 'slab-orm', normal: 'slab-normal' }, { stickers: [holo(art)], quick, front: FRONT, clearcoat: coat_, clearcoatRoughness: .1, grain: 0 }), metal()];
 export const ask = m => m.onBeforeCompile?.({ uniforms: {}, vertexShader: '', fragmentShader: '' });       // so that a surface's pictures are fetched now and not when it is first seen
 export const sticker = (box, { coat: c = .35, quick = 1.9 } = {}) => {     // a holo by itself, as it comes off the sheet: white behind
   const m = coat(box, { paint: 'stk-rox-holo-art', orm: 'stk-plain' }, { stickers: [ROX], quick, grain: 0, side: THREE.DoubleSide, transparent: true, clearcoat: c, clearcoatRoughness: .12, extra: { key: 'loose', lines: 'diffuseColor.a = smoothstep( .3, .6, cover_ ); if ( diffuseColor.a < .02 ) discard; if ( ! gl_FrontFacing ) diffuseColor.rgb = vec3( .82, .80, .86 );' } }); return m;
@@ -107,7 +108,7 @@ const CHARM = {
 
 export async function skin(name) {
   const info = await fetch(file(`guns/${name}.json`), NEW).then(r => r.json()), box = { name, wait: [] }, g = new THREE.Group(), swing = new THREE.Group(), [plate, ...shapes] = await Promise.all([info.tag && shape('tag'), ...info.parts.map(p => shape(p.file))]), look = info.look || {}, relief = k => look[k]?.relief ? k + '-normal' : null, main = r => coat(box, { paint: name + '-paint', orm: name + '-orm', normal: relief(name), mask: look[name]?.effects ? name + '-mask' : null }, { fx: info.fx, stickers: info.stickers, gaps: r === 'gaps', grain: look[name]?.relief === 4096 ? 0 : .045 });
-  const ROLE = { paint: main, gaps: main, scope: () => coat(box, { paint: name + '-scope-paint', orm: name + '-scope-orm', normal: relief(name + '-scope') }), lens: glass, shell: () => coat(box, { paint: 'shell-paint', orm: 'shell-orm' }, { grain: 0 }) };
+  const ROLE = { paint: main, gaps: main, scope: () => coat(box, { paint: name + '-scope-paint', orm: name + '-scope-orm', normal: relief(name + '-scope') }), lens: glass, back: () => metal({ color: '#c4c6cb', roughness: .30 }), shell: () => coat(box, { paint: 'shell-paint', orm: 'shell-orm' }, { grain: 0 }) };
   info.parts.forEach((p, i) => {
     if (p.what === 'body') g.add(mesh(shapes[i], p.roles.map(r => ROLE[r](r))));
     if (p.what === 'stattrak') { const lit = pic('digits', 'cr', box); g.add(mesh(shapes[i], [coat(box, { paint: 'module-paint', orm: 'module-orm' }, { grain: 0 }), new THREE.MeshPhysicalMaterial({ map: lit, emissiveMap: lit, emissive: '#ffffff', emissiveIntensity: 2.4, roughness: .3 })])); }
@@ -118,7 +119,7 @@ export async function skin(name) {
   g.traverse(o => { if (o.isMesh) [o.material].flat().forEach(ask); });
   await Promise.all(box.wait); return { g, size: info.size, swing: info.charm ? swing : null, box };
 }
-export async function slabbed() {               // the holo in its case, big. The case is the same model that hangs on the Deagle
-  const box = { name: 'rox', wait: [] }, all = await shape('deagle-charm'), g = new THREE.Group(), b = new THREE.Box3(), v = V(0, 0, 0), p = all.attributes.position, c = all; for (let i = 0; i < all.groups[0].count; i++) b.expandByPoint(v.fromBufferAttribute(p, all.index.array[i])); b.getCenter(v); c.translate(-v.x, -v.y, -v.z); const size = b.getSize(V(0, 0, 0)), m = slab(box, 1.6, .9);
+export async function slabbed(who = 'rox') {    // a holo in its case, big. The case is the same model that hangs on the Deagle
+  const box = { name: who, wait: [] }, all = await shape('deagle-charm'), g = new THREE.Group(), b = new THREE.Box3(), v = V(0, 0, 0), p = all.attributes.position, c = all; for (let i = 0; i < all.groups[0].count; i++) b.expandByPoint(v.fromBufferAttribute(p, all.index.array[i])); b.getCenter(v); c.translate(-v.x, -v.y, -v.z); const size = b.getSize(V(0, 0, 0)), m = slab(box, 1.6, .9, CASE[who]);
   ask(m[0]); await Promise.all(box.wait); g.add(mesh(c, m)); return { g, size: size.toArray(), box };
 }
