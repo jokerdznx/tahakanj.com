@@ -6,7 +6,7 @@ import { Skele, ease } from './skele.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(hover: none)'), V = (x, y, z) => new THREE.Vector3(x, y, z), PINK = '#ffb9f8', FLOOR = -1;
 export const EMBER = V(1.3736, .1922, .6086);      // where the Doctor's cigarette glows, in his own measure (toys.py)
-const BEAK = V(-1.24, -.28, .64), PIPE = V(.385, .965, .075), GRILLE = V(0, .22, .12), WIDE_ = { reformed: 1.24, axle: .80, oasis: 1.16 }, TOP = { reformed: 1.02, axle: 1.0, oasis: .90, skins: 1.06 };      // where the smoke and the notes come out, and how high the figures are
+const PIPE = V(.385, .965, .075), GRILLE = V(0, .22, .12), WIDE_ = { reformed: 1.24, axle: .80, oasis: 1.16 }, TOP = { reformed: 1.02, axle: 1.0, oasis: .90, skins: 1.06 };      // where the smoke and the notes come out, and how high the figures are
 export const spring = (o, k, to, dt, stiff = 120, loose = 9) => { const v = o['v' + k] = ((o['v' + k] || 0) + (to - (o[k] || 0)) * stiff * dt) * Math.exp(-dt * loose); o[k] = (o[k] || 0) + v * dt; return o[k]; };
 
 export function backdrop(colour, { floor = FLOOR, back = -4.4, bend = 2.6, wide = 34, front = 9, high = 12 } = {}) {      // floor and wall in one sheet, pressed flat by hand
@@ -94,24 +94,30 @@ export class Home {
   }
   // ---- the four figures. Where nobody can point at them (a phone), they take turns
   perform(dt) {
-    const n = this.names, A = this.tmp ??= V(0, 0, 0), T = this.tmp2 ??= V(0, 0, 0); if (touch.matches && this.done) { this.turn = (this.turn || 0) + dt; } const own = touch.matches && !this.hover && (this.turn % 5.5) > 2.7 ? ['oasis', 'skins'][Math.floor(this.turn / 5.5) % 2] : this.hover;
+    const n = this.names, A = this.tmp ??= V(0, 0, 0), T = this.tmp2 ??= V(0, 0, 0); if (touch.matches && this.done) { this.turn = (this.turn || 0) + dt; } const own = touch.matches && !this.hover && (this.turn % 4.4) > 1 ? ['reformed', 'axle', 'oasis', 'skins'][Math.floor(this.turn / 4.4) % 4] : this.hover;
     for (const k in this.toys) {
-      const p = this.toys[k], b = p.g.userData.body, on = own === k; if (!p.at) continue; if (k === 'oasis') p.g.userData.discs.spin(dt, this.clock, on); if (k === 'skins') this.door?.step(dt, this.clock, on); if (!n || !n[k]) continue; if (p.in > .9) n[k].on = true; const z = p.size;
-      p.g.updateWorldMatrix(true, true); b.localToWorld(A.copy(k === 'reformed' ? BEAK : k === 'axle' ? PIPE : GRILLE)); const w = z * (this.tall ? .80 : 1), room = this.half * (this.dist - p.at.z) / this.dist - WIDE_[k] * w / 2 - .10; T.set(Math.max(-room, Math.min(room, p.at.x + (k === 'axle' ? .10 : 0) * z)), p.at.y + (TOP[k] + (k === 'axle' ? .36 : .30)) * z, p.at.z + .05); if (k === 'oasis') n[k].step(dt, this.clock, A, T, w, WIDE_.oasis, on); else n[k].step(dt, this.clock, A, T, w, on);
+      const p = this.toys[k], b = p.g.userData.body, on = own === k; if (!p.at) continue; if (k === 'oasis') p.g.userData.discs.spin(dt, this.clock, on); if (k === 'skins') this.door?.step(dt, this.clock, on); if (!n || !n[k]) continue; const z = p.size;
+      p.g.updateWorldMatrix(true, true); b.localToWorld(A.copy(k === 'reformed' ? EMBER : k === 'axle' ? PIPE : GRILLE)); const w = z * (this.tall ? .80 : 1), room = this.half * (this.dist - p.at.z) / this.dist - WIDE_[k] * w / 2 - .10; T.set(Math.max(-room, Math.min(room, p.at.x + (k === 'axle' ? .10 : 0) * z)), p.at.y + (TOP[k] + (k === 'axle' ? .36 : .30)) * z, p.at.z + .05); if (k === 'oasis') n[k].step(dt, this.clock, A, T, w, WIDE_.oasis, on); else n[k].step(dt, this.clock, A, T, w, on);
     }
   }
   // ---- and now and then somebody else comes by, behind his back
   visit(dt) {
     const u = this.ufo; if (!u) return; const p = u.g.position, z = -2.05, edge = this.half * (this.dist - z) / this.dist + 1;
     if (!u.on) { if (!this.done || this.busy || calm.matches || (u.wait -= dt) > 0) return; Object.assign(u, { on: true, t: 0, side: this.tall || Math.random() < .5 ? -1 : 1, shy: Math.random() < .7, vx: 0, vy: 0, vr: 0, vturn: 0, r: 0, turn: 0, spin: 0, x: 0, y: 1.9 + Math.random() * .4, look: 0 }); u.x = -u.side * edge; u.g.visible = true; }
+    const P = this.tmp3 ??= V(0, 0, 0); let hand = 9; if (performance.now() - this.moved < 1600) { const q = this.ray(this.mx, this.my); q.at((z - q.origin.z) / q.direction.z, P); hand = Math.hypot(u.x - P.x, u.y - P.y); const near = u.hand ?? hand; u.rush = (u.rush || 0) * Math.exp(-dt * 9) + Math.max(0, near - hand) * .9; u.hand = hand; } else u.hand = undefined;      // how close a hand is, and how fast it comes
+    if (hand < 1.25 + Math.min(1.9, u.rush || 0) && !u.hit) { u.flee = 2.4; if ((u.breath = (u.breath || 0) - dt) < 0) this.dodge(u, P, z, edge); } else if (u.flee > 0 && (u.flee -= dt) <= 0) { u.t = 9; u.shy = true; u.side = Math.sign(u.x) || 1; }
     u.t += dt; const { t, side } = u, beside = this.tall ? 1.04 : 1.12; let to = side * (edge + 3), high = 2.15 + Math.sin(t * .9) * .15, pull = 5; u.look = 0;
-    if (u.hit) { pull = 26; high = 3.4; } else if (u.shy) {                              // he peeks over his shoulder, and is on the other side before he has looked
+    if (u.hit) { pull = 26; high = 3.4; } else if (u.flee > 0) { to = u.fx; high = u.fy; pull = 170; } else if (u.shy) {                              // he peeks over his shoulder, and is on the other side before he has looked
       if (t < 2.6) to = -side * beside; else if (t < 4.6) { to = -side * (beside - .10); high = 2.42; u.look = t > 3.7 ? -side : 0; } else if (t < 7.0) { to = side * beside; high = t < 5.2 ? 1.75 : 2.38; pull = 22; u.look = t < 5.5 ? -side : t > 6.1 ? side : 0; } else { pull = 16; u.look = t < 8 ? side : 0; }
       if (t < 7.0 && t > 4.6) pull = 22; else if (t < 4.6) pull = 9;
     } else if (Math.abs(u.x) > edge * .2 || t < 9) { to = u.x + side * 2.4; pull = 3; }
-    spring(u, 'x', to, dt, pull, u.shy && t < 7 ? 5.2 : 2.4); spring(u, 'y', high, dt, 14, 5); spring(u, 'r', Math.max(-.42, Math.min(.42, -(u.vx || 0) * .10)), dt, 60, 8); spring(u, 'turn', Math.max(-.7, Math.min(.7, -u.x * .42)), dt, 20, 7); u.spin *= Math.exp(-dt * .8);
-    p.set(u.x, u.y + Math.sin(this.clock * 2.7) * .045, z); u.g.scale.setScalar(this.tall ? .50 : .60); u.g.rotation.set(.16 + Math.sin(this.clock * 1.9) * .04, u.turn, u.r + Math.sin(this.clock * 2.2) * .035); u.g.children[0].rotation.y += u.spin * dt; if (!u.hit && u.spin < .1) u.g.children[0].rotation.y *= Math.exp(-dt * 6);
-    if (t > 1 && Math.abs(u.x) > edge) { u.on = u.hit = false; u.look = 0; u.wait = 14 + Math.random() * 16; u.g.visible = false; }
+    const quick = u.flee > 0 && !u.hit; spring(u, 'x', to, dt, pull, quick ? 14 : u.shy && t < 7 ? 5.2 : 2.4); spring(u, 'y', high, dt, quick ? 170 : 14, quick ? 14 : 5); spring(u, 'r', Math.max(-.42, Math.min(.42, -(u.vx || 0) * .10)), dt, 60, 8); spring(u, 'turn', Math.max(-.7, Math.min(.7, -u.x * .42)), dt, 20, 7); u.spin *= Math.exp(-dt * .8);
+    p.set(u.x, u.y + Math.sin(this.clock * 2.7) * .045, z); u.g.scale.setScalar(this.tall ? .50 : .60); u.g.rotation.set(.16 + Math.sin(this.clock * 1.9) * .04, u.turn, u.r + Math.sin(this.clock * 2.2) * .035); u.g.children[0].rotation.y += u.spin * dt; if (!u.hit && u.spin < 1.2) { const m = u.g.children[0].rotation; m.y = (m.y - Math.round(m.y / TAU) * TAU) * Math.exp(-dt * 6); }
+    if (t > 1 && Math.abs(u.x) > edge) { u.on = u.hit = false; u.look = u.flee = 0; u.wait = 14 + Math.random() * 16; u.g.visible = false; }
+  }
+  dodge(u, P, z, edge) {                        // whoever tries to touch him finds him somewhere else, best of all behind the skele
+    let best = -9; const c = this.tmp4 ??= V(0, 0, 0); for (let i = 0; i < 18; i++) { const x = (Math.random() * 2 - 1) * (edge - 1.7), y = 1.1 + Math.random() * 2.6; c.set(x, y, z).project(this.camera); if (Math.abs(c.y) > .80) continue; const way = Math.hypot(x - u.x, y - u.y) || 1, dx = (x - u.x) / way, dy = (y - u.y) / way, on = Math.max(0, Math.min(way, (P.x - u.x) * dx + (P.y - u.y) * dy)), miss = Math.hypot(u.x + dx * on - P.x, u.y + dy * on - P.y), s = Math.min(2.6, Math.hypot(x - P.x, y - P.y)) - way * .20 - (miss < .75 ? 1.4 : 0); if (s > best) { best = s; u.fx = x; u.fy = y; } }
+    u.breath = .09; u.spin = Math.min(14, u.spin + 7);
   }
   gone(a) { if (a.extra) a.g.remove(a.extra); if (a.parts[2]) for (const p of a.parts) p.m.rotation.set(0, 0, 0); a.g.clear(); this.scene.remove(a.g); return false; }
   break_(a, v) { for (const p of a.parts) { const w = p.m.getWorldPosition(V(0, 0, 0)); a.g.remove(p.m); p.m.position.copy(w); this.scene.add(p.m); this.scraps.push({ m: p.m, v: V((Math.random() - .5) * v, 2 + Math.random() * v * .5, (Math.random() - .3) * v * .5), o: V(Math.random() * 9, Math.random() * 9, Math.random() * 9), t: 0 }); } a.parts = []; this.gone(a); this.actors = this.actors.filter(b => b !== a); }

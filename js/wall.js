@@ -5,7 +5,7 @@ import { DISCS } from './show.js';
 const RAD = Math.PI / 180, V = (x, y, z) => new THREE.Vector3(x, y, z), NOTES = [392.0, 329.6, 261.6, 196.0, 164.8, 130.8], OFF = 95, FULL = -95;      // a disc turns half-way round, no further
 
 function sound() {
-  const c = new AudioContext(), out = c.createGain(), soft = c.createDynamicsCompressor(), far = c.createConvolver(), n = c.sampleRate * 3.6 | 0, room = c.createBuffer(2, n, c.sampleRate); out.gain.value = .75; out.connect(soft).connect(c.destination);
+  const c = new AudioContext(), out = c.createGain(), soft = c.createDynamicsCompressor(), far = c.createConvolver(), n = c.sampleRate * 3.6 | 0, room = c.createBuffer(2, n, c.sampleRate); out.gain.value = .26; out.connect(soft).connect(c.destination);
   for (let k = 0; k < 2; k++) { const d = room.getChannelData(k); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2.8; } far.buffer = room; far.connect(out);
   const m = c.sampleRate * 7 | 0, street = c.createBuffer(2, m, c.sampleRate); for (let k = 0; k < 2; k++) { const d = street.getChannelData(k); let v = 0; for (let i = 0; i < m; i++) d[i] = (v = (v + (Math.random() * 2 - 1) * .02) / 1.02) * 3.2 * (.72 + .28 * Math.sin(i / m * Math.PI * 4 + k)); for (let i = 0; i < 9000; i++) d[i] = d[i] * i / 9000 + d[m - 9000 + i] * (1 - i / 9000); }
   const src = c.createBufferSource(), low = c.createBiquadFilter(), hush = c.createGain(); src.buffer = street; src.loop = true; src.loopEnd = (m - 9000) / c.sampleRate; low.type = 'lowpass'; low.frequency.value = 380; hush.gain.value = 0; src.connect(low).connect(hush); hush.connect(out); hush.connect(far); src.start();

@@ -66,7 +66,7 @@ function rosette() {                             // number one in the world, pin
   const g = new THREE.Group(), n = words('#1', '#3a1168'); g.add(ring(1, .16, 0, '#ffc22e', .055), ring(.80, .12, .10, '#ffe27a', 0), n); n.scale.setScalar(.98); n.position.set(0, -.02, .175); n.renderOrder = 1; g.userData.in = 0; g.visible = false; return g;
 }
 
-const FLAT = [0, 0, Math.PI / 2 - .32];             // knives are stored standing up
+const FLAT = [0, 0, Math.PI / 2 - .32], OVER = [0, Math.PI, Math.PI / 2 - .32, 'ZYX'];             // knives are stored standing up. The Ursus has its name on the other side
 // the museum, in the order one walks through it: name, wall, disc, how wide, and what is special about hanging it
 const PIECES = [
   ['rox', '#141b52', '#8d35e2', 2.95, { reach: 1.2, make: slabbed, sway: t => new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.sin(t * .9) * .20, Math.sin(t * .7) * .52, 0)) }],
@@ -74,7 +74,7 @@ const PIECES = [
   ['sawedoff', '#07383f', '#ff7a2f', 5.0, { first: true }], ['bizon', '#2e2c33', '#f4f1e6', 5.2, { first: true }],
   ['m4a4', '#123118', '#ffd21f', 5.3], ['galil', '#2b1257', '#ffbf2e', 5.3], ['ump45', '#3c0e1c', '#e9b44c', 5.0],
   ['ak-neon', '#10124a', '#18d3c5', 5.4], ['m4a1s', '#46112c', '#ffb3c7', 5.6], ['ssg08', '#231038', '#ffe04a', 5.7], ['awp', '#0c2946', '#57c7ff', 5.9], ['sg553', '#1a3a1c', '#b6e34b', 5.3],
-  ['nomad', '#3d0b24', '#f3e9d8', 4.3, { axis: 2, tilt: FLAT }], ['ursus', '#0a2b45', '#ff6d4d', 4.5, { axis: 2, tilt: FLAT }], ['gloves', '#3b210d', '#f7b267', 3.7],
+  ['nomad', '#3d0b24', '#f3e9d8', 4.3, { axis: 2, tilt: FLAT }], ['ursus', '#0a2b45', '#ff6d4d', 4.5, { axis: 2, tilt: OVER }], ['gloves', '#3b210d', '#f7b267', 3.7],
 ];
 export class Skins extends Show {
   constructor(app) {
