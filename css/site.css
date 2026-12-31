@@ -79,6 +79,7 @@ body.moving[data-room] .home-only, body.moving[data-room] .room-only, body.movin
   #plan { padding-top: 76px; } #plan ul { grid-template-columns: repeat(2, 1fr); gap: 20px 12px; }
   :root { --edge: 16px; } body { font-size: 16px; } .top { height: 64px; } .who { max-width: 10em; line-height: 1.2; } .top nav { gap: 20px; }
   .card h2 { font-size: 36px; margin-bottom: 8px; } .btn { margin-top: 16px; }
+  .card[data-item="reformed"] { bottom: calc(var(--edge) + 64px); }      /* no button below it, so the arrows would lie on its last lines */
   .skin dl { margin-top: 16px; gap: 16px; } .skin dd { font-size: 20px; line-height: 24px; } .turns button { width: 48px; height: 48px; }
 }
 @media (max-aspect-ratio: 95/100) {

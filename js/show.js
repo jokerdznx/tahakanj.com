@@ -1,6 +1,7 @@
 // What the four figures on the start page do for their names: the Doctor and the tractor write theirs in smoke, Oasis has a scroll of music (scroll.js), and out of the museum's door look a few of its pieces.
 import * as THREE from 'three';
 import { clay, model, plain } from './clay.js';
+import { file } from './files.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), TAU = Math.PI * 2, RAD = Math.PI / 180, GREEN = new THREE.Color('#35e08e'), BLUE = new THREE.Color('#2f9bff');
 const soft = (o, k, to, dt, stiff, loose) => { const v = o['v' + k] = ((o['v' + k] || 0) + (to - (o[k] || 0)) * stiff * dt) * Math.exp(-dt * loose); return o[k] = (o[k] || 0) + v * dt; };
@@ -21,7 +22,7 @@ export function discs(body) {
 const cloud = { value: null }; let coming = null;
 class Puffs {
   constructor(scene, n, shade) {
-    coming ??= new THREE.TextureLoader().loadAsync('tex/puff.webp').then(t => { cloud.value = t; }); const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.how = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('at', this.at); g.setAttribute('how', this.how); g.instanceCount = 0; this.n = 0;
+    coming ??= new THREE.TextureLoader().loadAsync(file('tex/puff.webp')).then(t => { cloud.value = t; }); const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.how = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('at', this.at); g.setAttribute('how', this.how); g.instanceCount = 0; this.n = 0;
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { uCloud: cloud, uDark: { value: new THREE.Color(shade) } },
       vertexShader: 'attribute vec4 at; attribute vec4 how; varying vec2 vAt; varying vec2 vA; void main() { float c = cos( how.x ), s = sin( how.x ); vec4 m = viewMatrix * vec4( at.xyz, 1. ); m.xy += mat2( c, s, - s, c ) * position.xy * at.w; gl_Position = projectionMatrix * m; vAt = ( vec2( mod( how.z, 2. ), floor( how.z / 2. ) ) + position.xy * .49 + .5 ) * .5; vA = how.yw; }',
       fragmentShader: 'uniform sampler2D uCloud; uniform vec3 uDark; varying vec2 vAt; varying vec2 vA; void main() { vec4 t = texture2D( uCloud, vAt ); float a = t.a * vA.x; if ( a < .004 ) discard; gl_FragColor = vec4( mix( uDark, vec3( 1.5 ), smoothstep( .34, .94, t.r ) * vA.y ), 1. );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor = vec4( gl_FragColor.rgb * a, a ); }' });
@@ -31,10 +32,10 @@ class Puffs {
   show() { this.g.instanceCount = this.n; this.m.visible = this.n > 0 && !!cloud.value; if (this.n) this.at.needsUpdate = this.how.needsUpdate = true; this.n = 0; }
 }
 export class Wisp {                             // what rises from a cigarette all the time
-  constructor(scene) { this.p = new Puffs(scene, 16, '#8f8c92'); this.all = Array.from({ length: 16 }, () => ({ t: 9 })); this.next = 0; this.k = 0; }
+  constructor(scene) { this.p = new Puffs(scene, 48, '#a19ea4'); this.all = Array.from({ length: 48 }, () => ({ t: 9 })); this.next = 0; this.k = 0; }
   step(dt, clock, from, size, lit) {
-    if (lit && (this.next -= dt) < 0) { this.next = .17; Object.assign(this.all[this.k = (this.k + 1) % 16], { t: 0, x: from.x, y: from.y, z: from.z, q: Math.random() * TAU, i: this.k % 4 }); }
-    for (const b of this.all) { b.t += dt; const a = b.t / 2.4; if (a >= 1) continue; const sway = Math.sin(clock * 1.4 + b.t * 2.6) * .055 * a + Math.sin(b.q) * .035 * a * a; this.p.put(b.x + sway * size * 1.6, b.y + a * (1.1 - .35 * a) * .72 * size, b.z, size * (.020 + .075 * a), Math.sin(b.q) * .5 + a * .6, .55 * Math.min(1, a * 7) * (1 - a) ** 1.3, b.i); } this.p.show();
+    if (lit && (this.next -= dt) < 0) { this.next = .052; Object.assign(this.all[this.k = (this.k + 1) % 48], { t: 0, big: .8 + Math.random() * .5, x: from.x, y: from.y, z: from.z, q: Math.random() * TAU, i: this.k % 4 }); }
+    for (const b of this.all) { b.t += dt; const a = b.t / 2.4; if (a >= 1) continue; const sway = Math.sin(clock * 1.4 + b.t * 2.6) * .055 * a + Math.sin(b.q) * .050 * a * a; this.p.put(b.x + sway * size * 1.6, b.y + a * (1.1 - .35 * a) * .72 * size, b.z, size * (.017 + .082 * a) * b.big, b.q + a * .6, .40 * Math.min(1, a * 9) * (1 - a) ** 1.4, b.i); } this.p.show();
   }
 }
 export class Smoke {                            // it rises, writes the name from the left, hangs there for a moment and drifts apart. As long as a hand is there it does so again and again
@@ -57,7 +58,7 @@ export class Smoke {                            // it rises, writes the name fro
 const PEEK = [['nomad', .66, 129, .06, .30], ['ursus', .66, 97, .06, .31], ['ak-midnight', .94, 158, .04, .34], ['awp', .98, 43, .04, .35]];      // no name tag stands on its head
 export async function peek(body) {
   const load = new THREE.TextureLoader(), all = await Promise.all(PEEK.map(async ([n, long, way, out, z], i) => {
-    const t = await load.loadAsync(`tex/plan/peek-${n}.webp`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const left = way > 90, high = long * t.image.height / t.image.width, g = new THREE.PlaneGeometry(long, high); g.translate((left ? -1 : 1) * long * .46, 0, 0); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .25, toneMapped: false })), h = new THREE.Group(); h.add(m); h.position.set(0, .34, z); h.visible = false; body.add(h); return { h, i, s: 0, r: 0, way: (left ? way - 180 : way) * RAD, x: Math.cos(way * RAD) * out, y: Math.sin(way * RAD) * out };
+    const t = await load.loadAsync(file(`tex/plan/peek-${n}.webp`)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const left = way > 90, high = long * t.image.height / t.image.width, g = new THREE.PlaneGeometry(long, high); g.translate((left ? -1 : 1) * long * .46, 0, 0); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .25, toneMapped: false })), h = new THREE.Group(); h.add(m); h.position.set(0, .34, z); h.visible = false; body.add(h); return { h, i, s: 0, r: 0, way: (left ? way - 180 : way) * RAD, x: Math.cos(way * RAD) * out, y: Math.sin(way * RAD) * out };
   })); let t = 0;
   return { step(dt, clock, on) { t = on ? t + dt : 0; for (const p of all) { soft(p, 's', on && t > p.i * .07 ? 1 : 0, dt, on ? 190 : 320, on ? 10 : 22); const s = Math.max(0, p.s); p.h.visible = s > .02; p.h.scale.setScalar(Math.max(.001, s)); p.h.position.x = p.x * s; p.h.position.y = .34 + p.y * s; p.h.rotation.z = p.way * Math.min(1, s) + Math.sin(clock * 3.2 + p.i * 1.9) * .05 * s; } } };
 }

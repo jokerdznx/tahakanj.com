@@ -1,12 +1,13 @@
 // The pages about one project (axle.html, oasis.html): its clay piece on top, the same room as on the start page, and under it the story on paper.
 import * as THREE from 'three';
 import { shared } from './clay.js';
+import { file } from './files.js';
 import { Work } from './rooms.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], canvas = $('#world'), key = document.body.dataset.item, stage = $('.stage');
-const app = window.app = { size: { w: 1, h: 1 }, small: Math.min(innerWidth, innerHeight) < 700 };
+const app = window.app = { text: () => $$('.stage h1, .stage p'), size: { w: 1, h: 1 }, small: Math.min(innerWidth, innerHeight) < 700 };
 const r = app.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-shared.clay.value = await new THREE.TextureLoader().loadAsync('tex/clay.webp'); Object.assign(shared.clay.value, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8 }); await document.fonts.load('40px Lilita');
+shared.clay.value = await new THREE.TextureLoader().loadAsync(file('tex/clay.webp')); Object.assign(shared.clay.value, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8 }); await document.fonts.load('40px Lilita');
 const room = app.room = new Work(app); room.items = room.items.filter(t => t.key === key);
 function fit() { const w = stage.clientWidth, h = stage.clientHeight; app.size = { w, h }; r.setPixelRatio(Math.min(devicePixelRatio, app.small ? 1.75 : 2)); r.setSize(w, h, false); room.resize(w, h); } addEventListener('resize', fit);
 fit(); await room.show(key, true); room.tint.set(room.item.wall); const wall = key === 'oasis' ? await (await import('./wall.js')).wall(room) : null; document.body.classList.add('up');

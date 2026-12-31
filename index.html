@@ -16,9 +16,9 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/LilitaOne-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/Barlow-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">
-<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
-<script type="module" src="js/app.js"></script>
+<link rel="stylesheet" href="css/site.css?b78ed7">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","./js/alien.js":"./js/alien.js?c5d026","./js/app.js":"./js/app.js?4c6441","./js/clay.js":"./js/clay.js?32f64d","./js/files.js":"./js/files.js?a7215b","./js/fx.js":"./js/fx.js?e95d1f","./js/gun.js":"./js/gun.js?b1c5c1","./js/home.js":"./js/home.js?baf55e","./js/names.js":"./js/names.js?301038","./js/ragdoll.js":"./js/ragdoll.js?f400e8","./js/rooms.js":"./js/rooms.js?23c767","./js/scroll.js":"./js/scroll.js?ff26b3","./js/show.js":"./js/show.js?229052","./js/skate.js":"./js/skate.js?862d02","./js/skele.js":"./js/skele.js?a0edc1","./js/story.js":"./js/story.js?6ac0cc","./js/wall.js":"./js/wall.js?d62743"}}</script>
+<script type="module" src="js/app.js?4c6441"></script>
 </head>
 <body>
 <div class="load" role="progressbar" aria-label="Loading"><svg viewBox="40 0 432 512" aria-hidden="true"><path class="bone" d="M393 236C392 241 391 246 391 251C390 256 392 262 391 267C390 272 388 277 385 281C382 285 378 290 374 293C370 296 364 298 359 301C354 303 350 305 346 308C342 310 338 312 336 316C333 319 334 327 331 329C327 332 319 329 315 329C310 329 305 328 302 331C298 333 298 345 294 345C290 345 282 332 278 331C273 329 271 333 267 336C264 339 260 350 256 349C252 348 249 334 245 331C242 328 238 330 234 331C230 332 225 337 221 337C217 336 216 329 211 330C206 330 196 339 192 338C187 338 187 329 185 325C183 321 182 316 179 313C176 310 172 309 168 306C163 304 158 303 154 300C149 298 144 295 139 292C135 289 131 285 128 281C125 276 124 271 123 266C123 261 124 256 123 251C123 246 121 241 120 236C119 231 116 226 114 220C113 215 111 209 110 203C109 197 109 191 109 185C109 179 110 172 111 166C113 160 115 154 117 148C119 143 122 137 125 131C128 126 131 120 135 115C139 110 143 105 148 101C153 96 158 92 163 88C168 85 174 81 180 78C186 75 192 73 198 70C204 68 211 67 217 65C223 64 230 63 236 62C243 61 249 61 256 61C263 61 269 61 276 62C282 63 288 65 295 66C301 68 307 70 313 72C320 74 325 77 331 80C337 82 343 85 349 89C354 92 359 96 364 100C369 105 374 109 378 114C381 120 384 126 387 131C390 137 393 143 395 149C397 155 399 161 400 167C401 173 402 179 402 185C402 191 401 197 401 203C400 209 399 215 398 220C396 226 394 231 393 236Z"/><path class="fill" d="M393 236C392 241 391 246 391 251C390 256 392 262 391 267C390 272 388 277 385 281C382 285 378 290 374 293C370 296 364 298 359 301C354 303 350 305 346 308C342 310 338 312 336 316C333 319 334 327 331 329C327 332 319 329 315 329C310 329 305 328 302 331C298 333 298 345 294 345C290 345 282 332 278 331C273 329 271 333 267 336C264 339 260 350 256 349C252 348 249 334 245 331C242 328 238 330 234 331C230 332 225 337 221 337C217 336 216 329 211 330C206 330 196 339 192 338C187 338 187 329 185 325C183 321 182 316 179 313C176 310 172 309 168 306C163 304 158 303 154 300C149 298 144 295 139 292C135 289 131 285 128 281C125 276 124 271 123 266C123 261 124 256 123 251C123 246 121 241 120 236C119 231 116 226 114 220C113 215 111 209 110 203C109 197 109 191 109 185C109 179 110 172 111 166C113 160 115 154 117 148C119 143 122 137 125 131C128 126 131 120 135 115C139 110 143 105 148 101C153 96 158 92 163 88C168 85 174 81 180 78C186 75 192 73 198 70C204 68 211 67 217 65C223 64 230 63 236 62C243 61 249 61 256 61C263 61 269 61 276 62C282 63 288 65 295 66C301 68 307 70 313 72C320 74 325 77 331 80C337 82 343 85 349 89C354 92 359 96 364 100C369 105 374 109 378 114C381 120 384 126 387 131C390 137 393 143 395 149C397 155 399 161 400 167C401 173 402 179 402 185C402 191 401 197 401 203C400 209 399 215 398 220C396 226 394 231 393 236Z"/><g><ellipse cx="191" cy="226" rx="42" ry="20" transform="rotate(5 191 226)"/><ellipse cx="329" cy="217" rx="34" ry="19" transform="rotate(-24 329 217)"/><ellipse cx="258" cy="266" rx="15" ry="14" transform="rotate(0 258 266)"/></g></svg></div>
@@ -69,29 +69,29 @@
   <section id="plan" aria-label="All pieces in the museum" inert>
     <!-- plan -->
     <ul>
-      <li><a href="#skins/rox"><img data-src="tex/plan/rox.webp" alt="" width="480" height="320"><b>rox (Holo)</b><span>Sticker slab</span></a></li>
-      <li><a href="#skins/deagle"><img data-src="tex/plan/deagle.webp" alt="" width="480" height="320"><b>Printstream</b><span>Desert Eagle</span></a></li>
-      <li><a href="#skins/usps"><img data-src="tex/plan/usps.webp" alt="" width="480" height="320"><b>Whiteout</b><span>USP-S</span></a></li>
-      <li><a href="#skins/ak-midnight"><img data-src="tex/plan/ak-midnight.webp" alt="" width="480" height="320"><b>Midnight Laminate</b><span>AK-47</span></a></li>
-      <li><a href="#skins/glock"><img data-src="tex/plan/glock.webp" alt="" width="480" height="320"><b>Moonrise</b><span>Glock-18</span></a></li>
-      <li><a href="#skins/mp7"><img data-src="tex/plan/mp7.webp" alt="" width="480" height="320"><b>Fade</b><span>MP7</span></a></li>
-      <li><a href="#skins/mac10"><img data-src="tex/plan/mac10.webp" alt="" width="480" height="320"><b>Fade</b><span>MAC-10</span></a></li>
-      <li><a href="#skins/tec9"><img data-src="tex/plan/tec9.webp" alt="" width="480" height="320"><b>Whiteout</b><span>Tec-9</span></a></li>
-      <li><a href="#skins/p90"><img data-src="tex/plan/p90.webp" alt="" width="480" height="320"><b>Death by Kitty</b><span>P90</span></a></li>
-      <li><a href="#skins/mp9"><img data-src="tex/plan/mp9.webp" alt="" width="480" height="320"><b>Latte Rush</b><span>MP9</span></a></li>
-      <li><a href="#skins/sawedoff"><img data-src="tex/plan/sawedoff.webp" alt="" width="480" height="320"><i>#1</i><b>Apocalypto</b><span>Sawed-Off</span></a></li>
-      <li><a href="#skins/bizon"><img data-src="tex/plan/bizon.webp" alt="" width="480" height="320"><i>#1</i><b>Osiris</b><span>PP-Bizon</span></a></li>
-      <li><a href="#skins/m4a4"><img data-src="tex/plan/m4a4.webp" alt="" width="480" height="320"><b>Full Throttle</b><span>M4A4</span></a></li>
-      <li><a href="#skins/galil"><img data-src="tex/plan/galil.webp" alt="" width="480" height="320"><b>Phoenix Blacklight</b><span>Galil AR</span></a></li>
-      <li><a href="#skins/ump45"><img data-src="tex/plan/ump45.webp" alt="" width="480" height="320"><b>Minotaur's Labyrinth</b><span>UMP-45</span></a></li>
-      <li><a href="#skins/ak-neon"><img data-src="tex/plan/ak-neon.webp" alt="" width="480" height="320"><b>Neon Rider</b><span>AK-47</span></a></li>
-      <li><a href="#skins/m4a1s"><img data-src="tex/plan/m4a1s.webp" alt="" width="480" height="320"><b>Black Lotus</b><span>M4A1-S</span></a></li>
-      <li><a href="#skins/ssg08"><img data-src="tex/plan/ssg08.webp" alt="" width="480" height="320"><b>Turbo Peek</b><span>SSG 08</span></a></li>
-      <li><a href="#skins/awp"><img data-src="tex/plan/awp.webp" alt="" width="480" height="320"><b>Lightning Strike</b><span>AWP</span></a></li>
-      <li><a href="#skins/sg553"><img data-src="tex/plan/sg553.webp" alt="" width="480" height="320"><b>Ultraviolet</b><span>SG 553</span></a></li>
-      <li><a href="#skins/nomad"><img data-src="tex/plan/nomad.webp" alt="" width="480" height="320"><b>Doppler Nomad Knife</b><span>Black Pearl</span></a></li>
-      <li><a href="#skins/ursus"><img data-src="tex/plan/ursus.webp" alt="" width="480" height="320"><b>Doppler Ursus Knife</b><span>Black Pearl</span></a></li>
-      <li><a href="#skins/gloves"><img data-src="tex/plan/gloves.webp" alt="" width="480" height="320"><b>Imperial Plaid</b><span>Driver Gloves</span></a></li>
+      <li><a href="#skins/rox"><img data-src="tex/plan/rox.webp?f4c0e6" alt="" width="480" height="320"><b>rox (Holo)</b><span>Sticker slab</span></a></li>
+      <li><a href="#skins/deagle"><img data-src="tex/plan/deagle.webp?00d549" alt="" width="480" height="320"><b>Printstream</b><span>Desert Eagle</span></a></li>
+      <li><a href="#skins/usps"><img data-src="tex/plan/usps.webp?0089d7" alt="" width="480" height="320"><b>Whiteout</b><span>USP-S</span></a></li>
+      <li><a href="#skins/ak-midnight"><img data-src="tex/plan/ak-midnight.webp?a78e40" alt="" width="480" height="320"><b>Midnight Laminate</b><span>AK-47</span></a></li>
+      <li><a href="#skins/glock"><img data-src="tex/plan/glock.webp?d7c05d" alt="" width="480" height="320"><b>Moonrise</b><span>Glock-18</span></a></li>
+      <li><a href="#skins/mp7"><img data-src="tex/plan/mp7.webp?d04c4e" alt="" width="480" height="320"><b>Fade</b><span>MP7</span></a></li>
+      <li><a href="#skins/mac10"><img data-src="tex/plan/mac10.webp?0851ec" alt="" width="480" height="320"><b>Fade</b><span>MAC-10</span></a></li>
+      <li><a href="#skins/tec9"><img data-src="tex/plan/tec9.webp?2827cc" alt="" width="480" height="320"><b>Whiteout</b><span>Tec-9</span></a></li>
+      <li><a href="#skins/p90"><img data-src="tex/plan/p90.webp?90b2c8" alt="" width="480" height="320"><b>Death by Kitty</b><span>P90</span></a></li>
+      <li><a href="#skins/mp9"><img data-src="tex/plan/mp9.webp?1180db" alt="" width="480" height="320"><b>Latte Rush</b><span>MP9</span></a></li>
+      <li><a href="#skins/sawedoff"><img data-src="tex/plan/sawedoff.webp?70d3aa" alt="" width="480" height="320"><i>#1</i><b>Apocalypto</b><span>Sawed-Off</span></a></li>
+      <li><a href="#skins/bizon"><img data-src="tex/plan/bizon.webp?adfd0a" alt="" width="480" height="320"><i>#1</i><b>Osiris</b><span>PP-Bizon</span></a></li>
+      <li><a href="#skins/m4a4"><img data-src="tex/plan/m4a4.webp?0464f6" alt="" width="480" height="320"><b>Full Throttle</b><span>M4A4</span></a></li>
+      <li><a href="#skins/galil"><img data-src="tex/plan/galil.webp?3b4d8c" alt="" width="480" height="320"><b>Phoenix Blacklight</b><span>Galil AR</span></a></li>
+      <li><a href="#skins/ump45"><img data-src="tex/plan/ump45.webp?a7ada2" alt="" width="480" height="320"><b>Minotaur's Labyrinth</b><span>UMP-45</span></a></li>
+      <li><a href="#skins/ak-neon"><img data-src="tex/plan/ak-neon.webp?df9205" alt="" width="480" height="320"><b>Neon Rider</b><span>AK-47</span></a></li>
+      <li><a href="#skins/m4a1s"><img data-src="tex/plan/m4a1s.webp?ae4e96" alt="" width="480" height="320"><b>Black Lotus</b><span>M4A1-S</span></a></li>
+      <li><a href="#skins/ssg08"><img data-src="tex/plan/ssg08.webp?3d0349" alt="" width="480" height="320"><b>Turbo Peek</b><span>SSG 08</span></a></li>
+      <li><a href="#skins/awp"><img data-src="tex/plan/awp.webp?8002e3" alt="" width="480" height="320"><b>Lightning Strike</b><span>AWP</span></a></li>
+      <li><a href="#skins/sg553"><img data-src="tex/plan/sg553.webp?9ae536" alt="" width="480" height="320"><b>Ultraviolet</b><span>SG 553</span></a></li>
+      <li><a href="#skins/nomad"><img data-src="tex/plan/nomad.webp?fc7291" alt="" width="480" height="320"><b>Doppler Nomad Knife</b><span>Black Pearl</span></a></li>
+      <li><a href="#skins/ursus"><img data-src="tex/plan/ursus.webp?15cb08" alt="" width="480" height="320"><b>Doppler Ursus Knife</b><span>Black Pearl</span></a></li>
+      <li><a href="#skins/gloves"><img data-src="tex/plan/gloves.webp?71f744" alt="" width="480" height="320"><b>Imperial Plaid</b><span>Driver Gloves</span></a></li>
     </ul>
     <!-- /plan -->
   </section>

@@ -1,13 +1,14 @@
 // The real things: Taha's skins as the game draws them. Every formula here is one of csgo_weapon.vfx or csgo_weapon_sticker.vfx; the pictures come from cs2-renders/scripts (painter.py, stickers.py, webmaps.py), the shapes from liveskin.py.
 import * as THREE from 'three';
 import { shared } from './clay.js';
+import { file } from './files.js';
 
 export const SHINE = { value: 1.7 }, KEY = { value: new THREE.Vector3(-.45, .64, .62).normalize() }, page = { half: false, light: null };     // KEY: where the big lamp is. half: a phone keeps the pictures of half the size, everyone else gets the full ones after a moment. light: a neutral studio around the guns, so that metal shows its own colour and not that of the room
 const NEW = /[?&]v=/.test(location.search) ? { cache: 'no-cache' } : {};      // ?v=1 asks for everything again, while working on it
 const V = (x, y, z) => new THREE.Vector3(x, y, z), held = new Map(), HALF = /^(?!stk|slab|module|chain).*-(paint|orm|mask|normal)$/;
 
 // ---- pictures. how: c colour, r repeats, n unmixed. Each belongs to the pieces that use it and goes when the last of them goes
-const open_ = (name, half) => fetch(`tex/${half && HALF.test(name) ? 's/' : ''}${name}.webp`, NEW).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+const open_ = (name, half) => fetch(file(`tex/${half && HALF.test(name) ? 's/' : ''}${name}.webp`), NEW).then(r => r.blob()).then(b => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
 export function pic(name, how = '', box) {
   const key = name + ' ' + how; let h = held.get(key);
   if (!h) {
@@ -24,7 +25,7 @@ export function forget(box, g) {                // makes room on the graphics ca
 }
 
 export async function shape(name) {
-  const [info, res] = await Promise.all([fetch(`guns/${name}.json`, NEW).then(r => r.json()), fetch(`guns/${name}.bin`, NEW)]), b = new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), n = info.corners, m = info.triangles * 3, col = [];
+  const [info, res] = await Promise.all([fetch(file(`guns/${name}.json`), NEW).then(r => r.json()), fetch(file(`guns/${name}.bin`), NEW)]), b = new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), n = info.corners, m = info.triangles * 3, col = [];
   for (let k = 0; k < 10; k++) { const o = new Float32Array(n), a = k * n, h = 10 * n + a; let v = 0; for (let i = 0; i < n; i++) { v = (v + (b[a + i] | b[h + i] << 8)) << 16 >> 16; o[i] = v; } col.push(o); }
   const g = new THREE.BufferGeometry(), put = (name, ks, f) => { const o = new Float32Array(n * ks.length); ks.forEach((k, j) => { const c = col[k], u = f(j); for (let i = 0; i < n; i++) o[i * ks.length + j] = u(c[i]); }); g.setAttribute(name, new THREE.BufferAttribute(o, ks.length)); }, box = info.uv;
   put('position', [0, 1, 2], () => v => v / 32767 * info.span); put('normal', [3, 4, 5], () => v => v / 32767); put('uv', [6, 7], j => v => (v + 32768) / 65535 * box[j][1] + box[j][0]); put('uv1', [8, 9], j => v => (v + 32768) / 65535 * box[2 + j][1] + box[2 + j][0]);
@@ -105,7 +106,7 @@ const CHARM = {
 };
 
 export async function skin(name) {
-  const info = await fetch(`guns/${name}.json`, NEW).then(r => r.json()), box = { name, wait: [] }, g = new THREE.Group(), swing = new THREE.Group(), [plate, ...shapes] = await Promise.all([info.tag && shape('tag'), ...info.parts.map(p => shape(p.file))]), look = info.look || {}, relief = k => look[k]?.relief ? k + '-normal' : null, main = r => coat(box, { paint: name + '-paint', orm: name + '-orm', normal: relief(name), mask: look[name]?.effects ? name + '-mask' : null }, { fx: info.fx, stickers: info.stickers, gaps: r === 'gaps', grain: look[name]?.relief === 4096 ? 0 : .045 });
+  const info = await fetch(file(`guns/${name}.json`), NEW).then(r => r.json()), box = { name, wait: [] }, g = new THREE.Group(), swing = new THREE.Group(), [plate, ...shapes] = await Promise.all([info.tag && shape('tag'), ...info.parts.map(p => shape(p.file))]), look = info.look || {}, relief = k => look[k]?.relief ? k + '-normal' : null, main = r => coat(box, { paint: name + '-paint', orm: name + '-orm', normal: relief(name), mask: look[name]?.effects ? name + '-mask' : null }, { fx: info.fx, stickers: info.stickers, gaps: r === 'gaps', grain: look[name]?.relief === 4096 ? 0 : .045 });
   const ROLE = { paint: main, gaps: main, scope: () => coat(box, { paint: name + '-scope-paint', orm: name + '-scope-orm', normal: relief(name + '-scope') }), lens: glass, shell: () => coat(box, { paint: 'shell-paint', orm: 'shell-orm' }, { grain: 0 }) };
   info.parts.forEach((p, i) => {
     if (p.what === 'body') g.add(mesh(shapes[i], p.roles.map(r => ROLE[r](r))));

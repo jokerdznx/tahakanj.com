@@ -1,11 +1,12 @@
 // Clay in the browser: the packed models (cs2-renders/scripts/live.py) and the material they are made of.
 import * as THREE from 'three';
+import { file } from './files.js';
 
 const wide = (s, n) => { const o = new Int32Array(n); let v = 0; for (let i = 0; i < n; i++) o[i] = v = v + s[i] | 0; return o; };
 const cache = new Map();
 export function model(name) {
   if (!cache.has(name)) cache.set(name, (async () => {
-    const [info, res] = await Promise.all([fetch(`models/${name}.json`).then(r => r.json()), fetch(`models/${name}.bin`)]);
+    const [info, res] = await Promise.all([fetch(file(`models/${name}.json`)).then(r => r.json()), fetch(file(`models/${name}.bin`))]);
     const b = new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), n = info.corners, m = info.triangles * 3; let at = 0;
     const take = k => b.subarray(at, at += k), pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), paint = new Uint8Array(n * 4), stuff = new Uint8Array(n * 4);
     const low = take(n * 3), high = take(n * 3); for (let k = 0; k < 3; k++) { let v = 0; for (let i = 0; i < n; i++) { v = (v + (low[k * n + i] | high[k * n + i] << 8)) << 16 >> 16; pos[i * 3 + k] = v / 32767 * info.half + info.mid[k]; } }

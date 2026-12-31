@@ -1,18 +1,19 @@
 import * as THREE from 'three';
 import { shared } from './clay.js';
+import { file } from './files.js';
 import { Fx } from './fx.js';
 import { Home } from './home.js';
 import { Skins, Work } from './rooms.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], canvas = $('#world'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-const app = window.app = {
+const app = window.app = { text: k => $$(`.card[data-item="${k}"] > *`),
   near(yes) { canvas.classList.toggle('near', !!yes); },      // something to take hold of is under the hand
   size: { w: innerWidth, h: innerHeight }, small: Math.min(innerWidth, innerHeight) < 700, tags: {},
   tag(k, x, y) { const e = this.tags[k] ??= $(`[data-to="${k}"]`); if (!e) return; e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; const half = e.firstElementChild.offsetWidth / 2 + 4; e.style.setProperty('--dx', (Math.max(0, half - x) + Math.min(0, this.size.w - half - x)).toFixed(1) + 'px'); },      // a name never leaves the screen
   box(k, w, h) { const e = this.tags[k]; if (e) { e.style.setProperty('--w', w.toFixed(0) + 'px'); e.style.setProperty('--h', h.toFixed(0) + 'px'); } },
 };
 const r = app.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-shared.clay.value = await new THREE.TextureLoader().loadAsync('tex/clay.webp'); Object.assign(shared.clay.value, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8 });
+shared.clay.value = await new THREE.TextureLoader().loadAsync(file('tex/clay.webp')); Object.assign(shared.clay.value, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: 8 });
 
 // ---- where one is: #axle, #skins/deagle ...
 const PLACES = { reformed: 'work', axle: 'work', oasis: 'work', skins: 'skins' }, NAMES = Object.fromEntries($$('article[data-item]').map(e => [e.dataset.item, e.querySelector('h2').textContent]));
