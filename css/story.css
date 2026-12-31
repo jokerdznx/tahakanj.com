@@ -1,0 +1,54 @@
+/* the pages about one project. The same letters, colours and pressed corners as site.css, but one scrolls through them */
+@font-face { font-family: Lilita; src: url(../fonts/LilitaOne-Regular.ttf) format('truetype'); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 500; src: url(../fonts/Barlow-500.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 600; src: url(../fonts/Barlow-600.woff2) format('woff2'); font-display: swap; }
+@view-transition { navigation: auto; }
+/* sizes: 16 18 20 24 40 60. everything else sits on a grid of 4 */
+:root { --ink: #1a0b2e; --soft: #4d4259; --paper: #f7f4ec; --line: rgb(26 11 46 / .14); --sun: #ffd84a; --edge: 32px; --pressed: 12px 16px 14px 18px; --big: 26px 34px 28px 38px; --ease: cubic-bezier(.2, .7, .2, 1); --peek: 104px; }
+[data-item='axle'] { --wall: #ffc23d; --deep: #a3121c; --deep-line: rgb(247 244 236 / .22); } [data-item='oasis'] { --wall: #ff9d7e; --deep: #12402c; --deep-line: rgb(247 244 236 / .2); }
+* { box-sizing: border-box; margin: 0; } html { background: var(--wall); scroll-behavior: smooth; } body { color: var(--ink); font: 500 20px/1.6 Barlow, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; } img, iframe { display: block; max-width: 100%; border: 0; } h1, h2, h3 { font-family: Lilita, sans-serif; font-weight: 400; line-height: 1.02; text-wrap: balance; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- the piece in its room, the paper lies over its lower edge */
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: calc(-1 * var(--peek)); background: var(--wall); overflow: hidden; }
+#world { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity .25s var(--ease); } .up #world { opacity: 1; } .holding #world, .holding #world.near { cursor: grabbing; } #world.near { cursor: pointer; }
+.stage header { position: absolute; left: var(--edge); bottom: calc(var(--peek) + 32px); width: min(17em, 100vw - 2 * var(--edge)); pointer-events: none; } h1 { font-size: 60px; margin-bottom: 12px; } .stage p { font-size: 20px; line-height: 1.4; }
+.top { position: fixed; z-index: 3; inset: 20px var(--edge) auto; display: flex; justify-content: space-between; pointer-events: none; } .top a { pointer-events: auto; } .top { transition: transform .25s var(--ease); } .reading .top:not(:focus-within) { transform: translateY(-84px); }      /* out of the way while one reads on, back when one scrolls up */
+.back { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px 0 12px; font: 400 20px/1 Lilita, sans-serif; text-decoration: none; background: var(--ink); color: var(--paper); border-radius: var(--pressed); transition: background-color .12s var(--ease), color .12s var(--ease), transform .08s var(--ease); }
+.back:hover, .back:focus-visible { background: var(--sun); color: var(--ink); } .back:active { transform: scale(.96); } :focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+
+/* ---- the paper */
+main { position: relative; z-index: 1; background: var(--paper); border-radius: 34px 44px 0 0; padding: 72px var(--edge) 0; }
+section { max-width: 1200px; margin: 0 auto 112px; display: grid; grid-template-columns: 4fr 8fr; column-gap: 40px; }
+section > h2 { font-size: 40px; } .stay > h2 { position: sticky; top: 100px; align-self: start; } section > div { max-width: 34em; } section p + p, section p + ul { margin-top: 20px; } section h3 { font-size: 24px; margin: 44px 0 8px; } section h3:first-child { margin-top: 6px; }
+section ul { padding: 0; list-style: none; } section li { padding: 12px 0; border-top: 2px solid var(--line); } section li:last-child { border-bottom: 2px solid var(--line); }
+.lead p:first-child { font-size: 24px; line-height: 1.45; } .text { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; font-weight: 600; } .text:hover { text-decoration-color: var(--deep); }
+figure { grid-column: 1 / -1; margin-top: 48px; } figure img { width: 100%; height: auto; border-radius: var(--big); background: #e9e4d8; } figcaption { margin-top: 12px; font-size: 16px; line-height: 1.4; color: var(--soft); }
+.pair, .three { display: grid; gap: 20px; } .pair { grid-template-columns: 1fr 1fr; } .three { grid-template-columns: 1fr 1fr 1fr; } .pair > figcaption, .three > figcaption { grid-column: 1 / -1; margin-top: -8px; } section > .films { grid-column: 1 / -1; max-width: none; margin-top: 48px; } .films > figure { grid-column: auto; margin-top: 0; } .pair img, .three img { height: 100%; object-fit: cover; } .sheet img { background: #fff; border: 2px solid var(--line); } .pair.sheet { grid-template-columns: 1552fr 750fr; } .pair.sheet img { height: auto; }      /* as wide as they need to be to end up equally high */
+
+/* films: a picture until one asks for it */
+.film { aspect-ratio: 16 / 9; border-radius: var(--big); overflow: hidden; background: var(--ink); } .film button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; } .film img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; background: none; transition: transform .3s var(--ease); } .film iframe { width: 100%; height: 100%; }
+.film.whole { background: #000; } .film.whole img { object-fit: contain; }
+.film i { position: absolute; left: 28px; bottom: 28px; width: 88px; height: 88px; display: grid; place-items: center; background: var(--paper); color: var(--ink); border-radius: 46px 52px 48px 54px; transition: background-color .12s var(--ease), transform .12s var(--ease); } .film i svg { width: 40px; height: 40px; fill: currentColor; margin-left: 6px; } .film button:hover i, .film button:focus-visible i { background: var(--sun); transform: scale(1.06); } .film button:focus-visible { outline-offset: -8px; outline-color: var(--sun); }
+.wide { max-width: 1200px; margin: 0 auto 80px; display: block; }
+
+/* the app, in the colour of its project */
+.deep { max-width: none; margin: 0 calc(-1 * var(--edge)) 112px; padding: 88px var(--edge); background: var(--deep); color: var(--paper); display: block; } .deep :focus-visible { outline-color: var(--sun); }
+.app { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: 1fr 340px; gap: 40px 96px; align-items: center; } .deep h2 { font-size: 40px; }
+.tabs { margin-top: 32px; } .tabs button { display: grid; grid-template-columns: 7em 1fr; gap: 16px; width: 100%; padding: 16px 0; border: 0; border-top: 2px solid var(--deep-line); background: none; color: inherit; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; } .tabs button:last-child { border-bottom: 2px solid var(--deep-line); } .tabs b { font: 400 24px/1.1 Lilita, sans-serif; transition: color .12s var(--ease); } .tabs span { opacity: .82; } .tabs button:hover b, .tabs [aria-pressed='true'] b { color: var(--sun); } .tabs [aria-pressed='true'] span { opacity: 1; }
+.phone { position: relative; width: 340px; padding: 14px; background: #17121f; border-radius: 54px 58px 55px 60px; } .pages { display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 42px; } .pages::-webkit-scrollbar { display: none; } .pages img { flex: 0 0 100%; width: 100%; height: auto; aspect-ratio: 750 / 1334; scroll-snap-align: center; scroll-snap-stop: always; }
+.phone > button { position: absolute; top: 60%; width: 72px; height: 24%; border: 0; background: none; cursor: pointer; border-radius: var(--pressed); } .prev { left: 14px; } .next { right: 14px; } .phone > button[hidden] { display: none; }
+.lessons { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 40px; } .lessons h2 { grid-column: 1 / -1; } .deep h3 { font-size: 24px; margin: 0 0 8px; } .lessons p { font-size: 18px; line-height: 1.55; opacity: .9; }
+
+footer { max-width: 1200px; margin: 0 auto; padding: 40px 0 56px; border-top: 2px solid var(--line); display: flex; justify-content: space-between; align-items: end; gap: 24px 40px; flex-wrap: wrap; } footer p { font-size: 16px; color: var(--soft); } footer .to { text-decoration: none; font: 400 40px/1 Lilita, sans-serif; } footer .to:hover { color: var(--deep); } footer nav { display: flex; gap: 28px; font-weight: 600; } footer nav a { text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent; transition: border-color .12s var(--ease); } footer nav a:hover, footer nav a:focus-visible { border-color: currentColor; }
+
+@media (max-width: 1000px) { .app { grid-template-columns: 1fr 300px; gap: 40px 48px; } .phone { width: 300px; } .lessons { grid-template-columns: 1fr 1fr; } .tabs button { grid-template-columns: 1fr; gap: 4px; } }
+@media (max-width: 760px) {
+  :root { --edge: 16px; --peek: 72px; } body { font-size: 18px; } .top { top: 8px; } h1 { font-size: 40px; margin-bottom: 8px; } .stage p { font-size: 18px; } .stage header { bottom: calc(var(--peek) + 24px); }
+  main { padding-top: 40px; border-radius: 26px 32px 0 0; } section { grid-template-columns: 1fr; margin-bottom: 72px; } section > h2, .deep h2 { position: static; font-size: 32px; margin-bottom: 16px; } .lead p:first-child { font-size: 20px; } figure { margin-top: 32px; } .wide { margin-bottom: 48px; }
+  .pair, .pair.sheet { grid-template-columns: 1fr; } section > .films { margin-top: 32px; } .three { gap: 8px; } .deep { padding: 56px var(--edge); margin-bottom: 72px; } .app { grid-template-columns: 1fr; } .phone { margin: 0 auto; } .lessons { grid-template-columns: 1fr; gap: 32px; } .film i { left: 16px; bottom: 16px; width: 64px; height: 64px; } .film i svg { width: 30px; height: 30px; }
+  .sheet:not(.pair) { overflow-x: auto; } .sheet:not(.pair) img { min-width: 640px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } @view-transition { navigation: none; } }
