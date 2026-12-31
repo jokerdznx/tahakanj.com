@@ -28,28 +28,30 @@ if (!chunk.includes(soft)) console.warn('clay: three.js has changed its light co
 const physical = chunk.replace(soft, 'float into = dot( geometryNormal, directLight.direction ); vec3 around = mix( vec3( saturate( into ) ), vec3( saturate( ( into + .42 ) / 1.42 ) ), vec3( .62, .40, .44 ) * uSoft ); reflectedLight.directDiffuse += around * directLight.color * BRDF_Lambert( material.diffuseColor );');
 
 export const shared = { clay: { value: null } };
-export function clay({ scale = .82, bump = 1, softness = 1, tint = '#ffffff', glow = 1, ...rest } = {}) {
+export function clay({ scale = .82, bump = 1, softness = 1, tint = '#ffffff', glow = 1, also = null, ...rest } = {}) {      // also: shader lines of its own for a piece that needs them (scroll.js)
   const m = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 0, ...rest }), u = m.userData.u = { uClay: shared.clay, uScale: { value: scale }, uBump: { value: bump }, uBoil: { value: 0 }, uAlive: { value: 0 }, uSoft: { value: softness }, uGlow: { value: glow }, uTint: { value: new THREE.Color(tint) } };
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, u);
+    Object.assign(s.uniforms, u, also?.uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 paint, stuff; varying vec4 vPaint; varying vec2 vStuff; varying vec3 vAt, vOut; uniform float uBoil, uAlive;
       float h3( vec3 p ) { p = fract( p * .3183099 + .1 ); p *= 17.; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
-      float n3( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3. - 2. * f ); return mix( mix( mix( h3( i ), h3( i + vec3( 1, 0, 0 ) ), f.x ), mix( h3( i + vec3( 0, 1, 0 ) ), h3( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( h3( i + vec3( 0, 0, 1 ) ), h3( i + vec3( 1, 0, 1 ) ), f.x ), mix( h3( i + vec3( 0, 1, 1 ) ), h3( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }`)
-      .replace('#include <begin_vertex>', `vec3 transformed = position; vPaint = paint; vStuff = stuff.xy * vec2( 2., 255. ); vAt = position; vOut = normal.xyz; if ( uAlive > 0. ) transformed += normal.xyz * ( n3( position * 3.1 + uBoil * 7.13 ) - .5 ) * uAlive;`);
+      float n3( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3. - 2. * f ); return mix( mix( mix( h3( i ), h3( i + vec3( 1, 0, 0 ) ), f.x ), mix( h3( i + vec3( 0, 1, 0 ) ), h3( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( h3( i + vec3( 0, 0, 1 ) ), h3( i + vec3( 1, 0, 1 ) ), f.x ), mix( h3( i + vec3( 0, 1, 1 ) ), h3( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
+      ${also?.head ?? ''}`)
+      .replace('#include <begin_vertex>', `vec3 transformed = position; vPaint = paint; vStuff = stuff.xy * vec2( 2., 255. ); vAt = position; vOut = normal.xyz; if ( uAlive > 0. ) transformed += normal.xyz * ( n3( position * 3.1 + uBoil * 7.13 ) - .5 ) * uAlive; ${also?.bend ?? ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec4 vPaint; varying vec2 vStuff; varying vec3 vAt, vOut; uniform sampler2D uClay; uniform float uScale, uBump, uBoil, uSoft, uGlow; uniform vec3 uTint; uniform mat3 normalMatrix;
-      float is( float k ) { return step( abs( vStuff.y - k ), .5 ); }`)
+      float is( float k ) { return step( abs( vStuff.y - k ), .5 ); }
+      ${also?.look ?? ''}`)
       .replace('#include <lights_physical_pars_fragment>', physical)
-      .replace('#include <color_fragment>', `vec3 painted = pow( vPaint.rgb, vec3( 2.2 ) ) * uTint; diffuseColor.rgb = painted; float shade = vPaint.a;`)
+      .replace('#include <color_fragment>', `vec3 painted = pow( vPaint.rgb, vec3( 2.2 ) ) * uTint; diffuseColor.rgb = painted; float shade = vPaint.a; ${also?.paint ?? ''}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = ( .60 + .22 * is( 1. ) - .10 * is( 2. ) - .24 * is( 3. ) - .17 * is( 4. ) + .36 * is( 5. ) + .30 * is( 7. ) - .30 * is( 8. ) ) * clamp( vStuff.x, .5, 1.5 );`)
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = .62 * is( 4. );`)
       .replace('#include <normal_fragment_maps>', `{ vec3 o = normalize( vOut ), w = pow( abs( o ), vec3( 5. ) ); w /= w.x + w.y + w.z; vec3 at = vAt * uScale + fract( uBoil * vec3( .37, .61, .83 ) ) * .035; vec2 a = texture2D( uClay, at.zy ).xy * 2. - 1., b = texture2D( uClay, at.xz + .37 ).xy * 2. - 1., c = texture2D( uClay, at.xy + .71 ).xy * 2. - 1.;
-        vec3 p = vec3( 0., a.y, a.x ) * w.x + vec3( b.x, 0., b.y ) * w.y + vec3( c.x, c.y, 0. ) * w.z; float much = uBump * ( 1. - .45 * is( 3. ) - .35 * is( 4. ) - .9 * is( 8. ) ); vec3 turned = normalize( normalMatrix * normalize( o + p * much ) ); normal = gl_FrontFacing ? turned : - turned; }`)
+        vec3 p = vec3( 0., a.y, a.x ) * w.x + vec3( b.x, 0., b.y ) * w.y + vec3( c.x, c.y, 0. ) * w.z; float much = uBump * ( 1. - .45 * is( 3. ) - .35 * is( 4. ) - .9 * is( 8. ) ); vec3 leaf = normalize( o + p * much ); ${also?.normal ?? ''} vec3 turned = normalize( normalMatrix * leaf ); normal = gl_FrontFacing ? turned : - turned; }`)
       .replace('#include <emissivemap_fragment>', `totalEmissiveRadiance += painted * is( 8. ) * uGlow * 2.2;`)
       .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse *= mix( vec3( shade ), vec3( 1. ), painted * shade * .55 ); reflectedLight.indirectSpecular *= saturate( pow( shade + .1, 1.6 ) ); reflectedLight.directDiffuse *= mix( 1., shade, .35 ); reflectedLight.directSpecular *= shade;`);
   };
-  m.customProgramCacheKey = () => 'clay'; return m;
+  m.customProgramCacheKey = () => 'clay' + (also?.key ?? ''); return m;
 }
 
 export function sky(renderer, { wall = '#ffb9f8', top = 9, side = 5, floor = 1, haze = .02, glow = '#fff4e6' } = {}) {      // the light in a room: a big soft lamp above on the left, a strip on the right, and the colour of the walls

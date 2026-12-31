@@ -1,4 +1,4 @@
-// What the four figures on the start page do for their names: the Doctor and the tractor write theirs in smoke, Oasis plays its own, and out of the museum's door look a few of its pieces.
+// What the four figures on the start page do for their names: the Doctor and the tractor write theirs in smoke, Oasis has a scroll of music (scroll.js), and out of the museum's door look a few of its pieces.
 import * as THREE from 'three';
 import { clay, model, plain } from './clay.js';
 
@@ -17,33 +17,40 @@ export function discs(body) {
   return { all, face, breathe, spin(dt, clock, on) { for (const d of all) { const way = d.i % 2 ? -1 : 1; if (on) { d.w += (way * (5.2 + d.i % 3) - d.w) * (1 - Math.exp(-dt * 5)); d.a += d.w * dt; } else { const home = Math.round(d.a / TAU) * TAU; d.w = (d.w + (home - d.a) * 26 * dt) * Math.exp(-dt * 6); d.a += d.w * dt; } d.g.rotation.z = d.a; } breathe(clock, () => on ? .55 : 0); } };
 }
 
-// ---- a word of clay smoke. Every puff leaves the mouth or the pipe by itself and finds its place in a letter
-export class Smoke {
-  constructor(scene, text, wide, colour) {
-    const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), S = 150; x.font = `${S}px Lilita`; const w = Math.ceil(x.measureText(text).width), h = Math.ceil(S * 1.25); c.width = w; c.height = h; x.font = `${S}px Lilita`; x.fillText(text, 0, S); const d = x.getImageData(0, 0, w, h).data, step = 9.6, pts = [];
-    for (let j = 0, y = 4; y < h; j++, y += step * .866) for (let u = 3 + (j % 2) * step / 2; u < w; u += step) if (d[((y | 0) * w + (u | 0)) * 4 + 3] > 140) pts.push([(u - w / 2) / w, (S * .64 - y) / w]);
-    this.dots = pts.map(([u, v]) => ({ u, v, at: .02 + (u + .5) * .60 + Math.random() * .18, go: Math.random() * .35, s: .86 + Math.random() * .32, q: Math.random() * TAU, z: (Math.random() - .5) * .05 })); this.r = step / w * .86; this.wide = wide; this.t = 0; this.leave = 9; this.m = new THREE.InstancedMesh(plain(new THREE.IcosahedronGeometry(1, 2), colour, 1, 1), clay({ scale: .8, bump: .55 }), pts.length); this.m.frustumCulled = false; this.m.castShadow = true; scene.add(this.m); this.M = new THREE.Matrix4(); this.on = false;
+// ---- smoke: soft little clouds, pictures that always face the people (names.py works them out). Neither purple nor black, just smoke
+const cloud = { value: null }; let coming = null;
+class Puffs {
+  constructor(scene, n, shade) {
+    coming ??= new THREE.TextureLoader().loadAsync('tex/puff.webp').then(t => { cloud.value = t; }); const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.how = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('at', this.at); g.setAttribute('how', this.how); g.instanceCount = 0; this.n = 0;
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { uCloud: cloud, uDark: { value: new THREE.Color(shade) } },
+      vertexShader: 'attribute vec4 at; attribute vec4 how; varying vec2 vAt; varying vec2 vA; void main() { float c = cos( how.x ), s = sin( how.x ); vec4 m = viewMatrix * vec4( at.xyz, 1. ); m.xy += mat2( c, s, - s, c ) * position.xy * at.w; gl_Position = projectionMatrix * m; vAt = ( vec2( mod( how.z, 2. ), floor( how.z / 2. ) ) + position.xy * .49 + .5 ) * .5; vA = how.yw; }',
+      fragmentShader: 'uniform sampler2D uCloud; uniform vec3 uDark; varying vec2 vAt; varying vec2 vA; void main() { vec4 t = texture2D( uCloud, vAt ); float a = t.a * vA.x; if ( a < .004 ) discard; gl_FragColor = vec4( mix( uDark, vec3( 1.5 ), smoothstep( .34, .94, t.r ) * vA.y ), 1. );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor = vec4( gl_FragColor.rgb * a, a ); }' });
+    this.m = new THREE.Mesh(g, m); this.m.frustumCulled = false; this.m.renderOrder = 3; scene.add(this.m);
   }
-  step(dt, clock, from, at, size, on) {          // from: where it comes out. at: the middle of the word. on: somebody points at the figure. Otherwise it drifts apart
-    if (on && (!this.on || this.leave < 8)) { this.on = true; this.t = 0; this.leave = 9; } else if (!on && this.on && this.leave > 8) this.leave = 0; if (this.leave < 8 && (this.leave += dt) > 1.15) { this.leave = 9; this.on = false; }
-    this.m.visible = this.on; if (!this.on) return; this.t += dt; const { M } = this, W = this.wide * size;
-    this.dots.forEach((b, i) => {
-      const a = this.leave < 8 && this.t - this.leave < b.at ? 0 : (this.t - b.at) / .80; let s = 0, x = 0, y = -99, z = 0;
-      if (a > 0) {
-        const k = Math.min(1, a), e = 1 - (1 - k) ** 3, tx = at.x + b.u * W, ty = at.y + b.v * W + Math.sin(clock * 1.7 + b.u * 5) * .018 * size, tz = at.z + b.z, mx = from.x + (tx - from.x) * .25, my = Math.max(from.y, ty) - (ty - from.y) * .10; x = (1 - e) ** 2 * from.x + 2 * e * (1 - e) * mx + e * e * tx; y = (1 - e) ** 2 * from.y + 2 * e * (1 - e) * my + e * e * ty; z = (1 - e) ** 2 * from.z + 2 * e * (1 - e) * from.z + e * e * tz; s = this.r * W * b.s * (.45 + .55 * k) * Math.min(1, a * 6) * (1 + .22 * Math.sin(k * Math.PI)); x += Math.sin(clock * 1.3 + b.q) * .004 * size; y += Math.cos(clock * 1.1 + b.q) * .004 * size;
-        if (this.leave < 8) { const l = Math.max(0, Math.min(1, (this.leave - b.go) / .75)); s *= (1 - l) ** 1.4; y += l * l * .34 * size; x += Math.sin(b.q) * l * .16 * size; }
-      } M.makeScale(s || 1e-4, s || 1e-4, s || 1e-4).setPosition(x, y, z); this.m.setMatrixAt(i, M);
-    }); this.m.instanceMatrix.needsUpdate = true;
+  put(x, y, z, size, turn, a, kind, light = 1) { const i = this.n++; this.at.setXYZW(i, x, y, z, size); this.how.setXYZW(i, turn, a, kind, light); }
+  show() { this.g.instanceCount = this.n; this.m.visible = this.n > 0 && !!cloud.value; if (this.n) this.at.needsUpdate = this.how.needsUpdate = true; this.n = 0; }
+}
+export class Wisp {                             // what rises from a cigarette all the time
+  constructor(scene) { this.p = new Puffs(scene, 16, '#8f8c92'); this.all = Array.from({ length: 16 }, () => ({ t: 9 })); this.next = 0; this.k = 0; }
+  step(dt, clock, from, size, lit) {
+    if (lit && (this.next -= dt) < 0) { this.next = .17; Object.assign(this.all[this.k = (this.k + 1) % 16], { t: 0, x: from.x, y: from.y, z: from.z, q: Math.random() * TAU, i: this.k % 4 }); }
+    for (const b of this.all) { b.t += dt; const a = b.t / 2.4; if (a >= 1) continue; const sway = Math.sin(clock * 1.4 + b.t * 2.6) * .055 * a + Math.sin(b.q) * .035 * a * a; this.p.put(b.x + sway * size * 1.6, b.y + a * (1.1 - .35 * a) * .72 * size, b.z, size * (.020 + .075 * a), Math.sin(b.q) * .5 + a * .6, .55 * Math.min(1, a * 7) * (1 - a) ** 1.3, b.i); } this.p.show();
   }
 }
-
-// ---- oasis, written in notes. They come out of the speakers and keep time
-export async function notes(scene) {
-  const look = clay({ bump: .5 }), one = async n => { const m = new THREE.Mesh(await model(n), look); m.castShadow = m.receiveShadow = true; m.visible = false; scene.add(m); return m; }, kinds = { o: ['noteo', .66], a: ['notea', .66], s: ['notes', .50], i: ['notei', .24] }, letters = []; let w = 0; for (const c of 'oasis') { const [n, wide] = kinds[c]; letters.push({ m: await one(n), x: w + wide / 2 - (c === 'a' ? .02 : 0), s: 0, k: 0 }); w += wide + .10; } w -= .10; for (const l of letters) l.x -= w / 2; const loose = await Promise.all([0, 1, 2, 3, 4, 5].map(async i => ({ m: await one(i % 2 ? 'note2' : 'note1'), t: 9, i }))); let next = 0, turn = 0;
-  return { t: 0, step(dt, clock, from, at, size, wide, busy) {
-    this.t = busy ? this.t + dt : 0; const k = wide * size / w; letters.forEach((l, i) => { const go = busy && this.t > i * .09; soft(l, 's', go ? 1 : 0, dt, go ? 150 : 260, go ? 9 : 22); soft(l, 'k', go ? 1 : 0, dt, go ? 80 : 160, go ? 10 : 18); const beat = Math.max(0, Math.sin(clock * 6.2 - i * 1.05)) ** 3; l.m.visible = l.s > .01; l.m.scale.setScalar(Math.max(.001, l.s) * k); l.m.position.set(from.x + (at.x + l.x * k - from.x) * l.k, from.y + (at.y - from.y) * l.k + beat * .09 * size, from.z + (at.z - from.z) * l.k); l.m.rotation.set(0, Math.sin(clock * 1.1 + i) * .22, Math.sin(clock * 1.6 + i * 1.3) * .07 + beat * .10 * (i % 2 ? 1 : -1)); });
-    if (busy && (next -= dt) < 0) { next = .24; const b = loose[turn++ % 6]; b.t = 0; b.x = (Math.random() - .5) * .5; b.w = Math.random() < .5 ? -1 : 1; } for (const b of loose) { b.t += dt; const a = b.t / 1.5; b.m.visible = a < 1; if (a >= 1) continue; b.m.scale.setScalar(size * .24 * Math.min(1, a * 5) * Math.min(1, (1 - a) * 4)); b.m.position.set(from.x + b.x * size * (1 + a * 1.4), from.y + a * 1.35 * size, from.z + .10 + a * .15); b.m.rotation.set(0, Math.sin(a * 6) * .4, Math.sin(a * 9 + b.i) * .3 * b.w); }
-  } };
+export class Smoke {                            // it rises, writes the name from the left, hangs there for a moment and drifts apart. As long as a hand is there it does so again and again
+  constructor(scene, word, high, shade) {
+    const R = this.r = .108 * high, any = (a, b) => a + Math.random() * (b - a); this.wide = word.wide * high; this.high = high;      // three layers: a grey underside, the line itself, and loose fluff around it
+    this.all = [0, 1, 2].flatMap(k => word.at.map(([u, v]) => { const q = any(0, TAU), far = k === 2 ? R * any(.35, .95) : R * .12; return { u: u * high + Math.cos(q) * far + (k ? 0 : R * .16), v: v * high + Math.sin(q) * far - (k ? 0 : R * .34), e: .04 + (u / word.wide + .5) * 1.25 + any(0, .14) + k * .03, s: [any(1.05, 1.3), any(.85, 1.15), any(.45, .85)][k], a: [.72, .96, .60][k], l: k ? 1 : .34, z: k * .004, q, r: Math.random(), i: Math.floor(Math.random() * 4) }; })); this.p = new Puffs(scene, this.all.length, shade); this.t = -1; this.off = 99;
+  }
+  step(dt, clock, from, at, size, on) {
+    const FULL = 2.6, HOLD = 2.4; if (on && this.t < 0) { this.t = 0; this.off = 99; } if (this.t < 0) return; this.t += dt; if (this.off > 90 && (!on || this.t > FULL + HOLD)) this.off = this.t; if (this.t > this.off + 2.6) { this.t = on ? 0 : -1; this.off = 99; if (!on) { this.p.show(); return; } }
+    const { t, off } = this, R = this.r * size;
+    for (const b of this.all) {
+      if (t < b.e || off < b.e) continue; const a = Math.min(1, (t - b.e) / 1.18), up = 1 - (1 - a) ** 1.9, m = Math.max(0, (a - .22) / .78), over = m * m * (3 - 2 * m), still = a * a, tx = at.x + b.u * size, ty = at.y + b.v * size; let x = from.x + (tx - from.x) * over + Math.sin(a * 6.5 + b.e * 3.2) * .05 * size * (1 - a), y = from.y + (ty - from.y) * up + Math.sin(a * Math.PI) * .07 * size, s = R * b.s * (.55 + .9 * Math.sin(a * Math.PI) * .7 + .45 * still), al = Math.min(1, a * 6) * b.a * (.6 + .4 * still);
+      x += Math.sin(clock * .9 + b.v * 9) * .007 * size * still; y += Math.cos(clock * .75 + b.u * 3) * .010 * size * still; s *= 1 + .07 * Math.sin(clock * 1.3 + b.q); const d = Math.max(0, Math.min(1, (t - off - (b.u / this.wide + .5) * .55 - b.r * .35) / 1.6)); if (d) { y += (.14 * d + .40 * d * d) * size; x += (Math.sin(b.q) * .16 + Math.sin(ty * 5 + b.u * 2) * .12 + .10) * d * d * size + Math.sin(d * 5 + b.q) * .03 * d * size; s *= 1 + 2.4 * d; al *= (1 - d) ** 1.7; }
+      if (al > .004) this.p.put(x, y, at.z + b.z, s, Math.sin(b.q) * .55 + Math.sin(clock * .4 + b.q) * .10 + d * .5, al, b.i, b.l);
+    } this.p.show();
+  }
 }
 
 // ---- who looks out of the museum: file, how long, which way it points, how far out of the door, and what lies in front of what

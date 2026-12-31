@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { clay, plain, sky } from './clay.js';
 import { EMBER, backdrop, spring, toy } from './home.js';
+import { Wisp } from './show.js';
 import { KEY, forget, page, sharpen, skin, slabbed } from './gun.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), FLOOR = -1.95, HALF = Math.tan(13 * Math.PI / 180), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), RAY = new THREE.Ray(), BOX = new THREE.Box3(), P = V(0, 0, 0);
@@ -49,15 +50,14 @@ export class Work extends Show {
   constructor(app) {
     super(app, { walls: '#ffc23d' }); this.scene.environment = sky(app.renderer, { wall: '#fff1dc', top: 8, side: 4, floor: .95 }); this.scene.environmentIntensity = .62; const look = clay({ bump: .62 }), base = this.base = new THREE.Mesh(plain(new THREE.CylinderGeometry(1.34, 1.42, .34, 90, 3), '#ffffff'), clay({ scale: .4, bump: .45 })); base.castShadow = base.receiveShadow = true; this.scene.add(base); this.baseTint = base.material.userData.u.uTint.value;
     const add = (key, title, wall, ink, disc, foot) => this.items.push({ key, title, wall, ink, disc, reach: 1.3, wy: .55, sway: t => new THREE.Quaternion().setFromEuler(new THREE.Euler(.02, .42 + Math.sin(t * .8) * .16, 0)), make: async () => { const g = await toy(key, look); g.position.y = -.5; return g; }, live(dt, on, room) { if (key === 'axle') { this.roll = (this.roll || 0) + dt * (on ? 3 : 0); this.spin?.children[0].userData.wheels.forEach(w => w.rotation.z = -Math.floor(this.roll * 14) / 14 * .36 / w.userData.r); } if (key === 'oasis') { this.time = (this.time || 0) + dt; this.spin?.children[0].userData.discs.spin(dt, this.time, on && room.free < 2.4); } } });
-    this.wisp = new THREE.InstancedMesh(plain(new THREE.IcosahedronGeometry(1, 3), '#fdf7f2', 1, 1), clay({ scale: .8, bump: .8 }), 16); this.wisp.frustumCulled = false; this.scene.add(this.wisp); this.puffs = Array.from({ length: 16 }, () => ({ p: V(0, -99, 0), t: 9 }));
+    this.wisp = new Wisp(this.scene);
     add('reformed', 'PLAYHOUSE', '#a01a33', '#780f26', '#f2b32c'); add('axle', 'AXLE', '#ffc23d', '#f39a17', '#fff3dc'); add('oasis', 'OASIS', '#ff9d7e', '#f2734f', '#fff3dc');
   }
   low(t) { return t.y - t.size * .5 - .004; }
   fit(t) { const s = Math.min(3.1, this.seen.w * (this.tall ? .55 : .62)); t.size = s; t.y = this.tall ? .55 : .10; const w = t.words.userData.w, k = Math.min(this.seen.w * 1.22 / w, 4.2); t.words.scale.setScalar(k); t.wy = (this.tall ? 1.25 : .62); }
   step(dt) { super.step(dt); const t = this.item; if (t.g) { this.base.position.set(0, t.y - t.size * .5 - .19 * t.size / 3.1, 0); this.base.scale.setScalar(t.size / 3.1); this.baseTint.lerp(new THREE.Color(t.disc), 1 - Math.exp(-dt * 5)); } this.smoke(dt); }
   smoke(dt) {                                   // the Doctor's cigarette
-    const t = this.items.find(t => t.key === 'reformed'), lit = t?.g && this.item === t && Math.abs(this.slide - this.i) < .2; this.next = (this.next || 0) - dt; if (lit && this.next < 0) { this.next = .30 + Math.random() * .25; const b = this.puffs[this.k = ((this.k || 0) + 1) % 16]; t.g.updateMatrixWorld(true); t.spin.children[0].userData.body.localToWorld(b.p.copy(EMBER)); b.t = 0; b.x = (Math.random() - .3) * .14; b.s = .7 + Math.random() * .5; }
-    this.puffs.forEach((b, i) => { b.t += dt; const a = b.t / 1.7, s = a < 1 ? Math.min(1, a * 5) * (1 - a) ** .7 * .085 * b.s : 0; if (s) { b.p.y += dt * .52; b.p.x += dt * b.x; } M.makeScale(s || .0001, s || .0001, s || .0001).setPosition(b.p); this.wisp.setMatrixAt(i, M); }); this.wisp.instanceMatrix.needsUpdate = true;
+    const t = this.items.find(t => t.key === 'reformed'), lit = !!t?.g && this.item === t && Math.abs(this.slide - this.i) < .2; if (lit) { t.g.updateMatrixWorld(true); t.spin.children[0].userData.body.localToWorld(P.copy(EMBER)); } this.wisp.step(dt, this.clock, P, t?.size || 1, lit);
   }
 }
 
