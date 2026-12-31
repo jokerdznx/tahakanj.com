@@ -23,7 +23,7 @@ export class Fx {
   async shut() { const u = this.hole.material.uniforms; this.hole.visible = true; await this.tween(.55, k => { const e = 1 - out(Math.floor(k * 14) / 14); u.size.value = e * e * 11; u.turn.value = Math.sin(Math.floor(k * 14) * 1.9) * .035; }); u.size.value = 0; }
   async skull(change) { await this.shut(); await change(); await this.open(); }
   async swallow(home, change) {                 // the camera goes right into his mouth
-    const s = home.skele, c = home.camera, from = c.position.clone(), aim = home.aim.clone(), to = new THREE.Vector3(), look = new THREE.Vector3(), u = this.hole.material.uniforms; home.busy = true; home.up(); home.ride?.quit(); home.stage.w = 0; home.stage.a = 0; s.stand = 0; s.work = null; s.rise(.34); s.gape = .72; s.wave = 0;
+    const s = home.skele, c = home.camera, from = c.position.clone(), aim = home.aim.clone(), to = new THREE.Vector3(), look = new THREE.Vector3(), u = this.hole.material.uniforms; home.busy = true; home.up(); home.quit(); home.stage.w = 0; home.stage.a = 0; s.stand = 0; s.work = null; s.rise(.34); s.gape = .72; s.wave = 0;
     s.beat = -1; await this.tween(1.05, k => {
       to.set(s.position.x + .08, 2.05 + s.lift, .20); const e = Math.max(0, (k - .30) / .70) ** 2.8; look.copy(aim).lerp(to, Math.min(1, k * 2.4)); c.position.copy(from).lerp(to, e); c.lookAt(look.x, look.y, look.z - 1.2);
       if (k > .84) { this.hole.visible = true; u.size.value = Math.max(0, (1 - k) / .16) * 2.4; } });

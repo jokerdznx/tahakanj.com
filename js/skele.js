@@ -15,14 +15,14 @@ const E = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y,
 export class Skele extends THREE.Group {
   constructor() {
     super(); this.look = clay({ bump: .60 }); this.tumble = new THREE.Group(); this.tumble.position.copy(MID); this.add(this.tumble); this.limbs = {}; this.mode = 'stand'; this.since = 9; this.rag = new Ragdoll(PARTS, JOINTS); this.rag.thud = (v, at, thing) => { this.vj += Math.min(9, v * .9); this.thud(v, at, thing); };
-    Object.assign(this, { lift: 0, vy: 0, squash: 0, vs: 0, jaw: 0, vj: 0, gape: null, gaze: V(0, 0, 0), eyes: V(0, 0, 0), t: 0, arm: 0, wrist: 0, wave: 0, waving: 0, lean: 0, work: null, step_: 0, stand: 0, carried: 0, dizzy: 0, spot: null, tilt: V(0, 0, 0), ride: 0, crouch: 0, air: 0, landed() {}, thud() {}, world: null });
+    Object.assign(this, { lift: 0, vy: 0, squash: 0, vs: 0, jaw: 0, vj: 0, gape: null, gaze: V(0, 0, 0), eyes: V(0, 0, 0), t: 0, arm: 0, wrist: 0, wave: 0, waving: 0, lean: 0, work: null, step_: 0, stand: 0, carried: 0, dizzy: 0, spot: null, gold: false, gentle: () => [], tilt: V(0, 0, 0), ride: 0, crouch: 0, air: 0, landed() {}, thud() {}, world: null });
   }
   async load(tick = () => 0) {
     const put = async (name, into, hinge) => { const m = new THREE.Mesh(await model(name), this.look); m.castShadow = m.receiveShadow = true; m.position.copy(hinge).negate(); into.add(m); tick(); }, group = (parent, at) => { const g = new THREE.Group(); g.position.copy(at); parent.add(g); return g; };
     this.trunk = group(this.tumble, V(0, 0, 0)); for (const [k, p] of Object.entries(JOINT)) this.limbs[k] = group(this.tumble, p.clone().sub(MID)); this.chin = group(this.limbs.head, V(.08, 2.26, .02).sub(JOINT.head)); this.fist = group(this.limbs.armr, WRIST.clone().sub(JOINT.armr));
     const where = { torso: [this.trunk, MID], jaw: [this.chin, V(.08, 2.26, .02)], hand: [this.fist, WRIST] }; for (const k in JOINT) where[k] = [this.limbs[k], JOINT[k]]; this.where = where; this.nodes = [this.tumble, this.trunk, ...Object.values(this.limbs), this.chin, this.fist]; await Promise.all(ORDER.map(k => put(k, ...where[k]))); return this;
   }
-  get busy() { return this.mode !== 'stand' || this.lift > .01 || this.since < .35; }
+  get busy() { return this.gold || this.mode !== 'stand' || this.lift > .01 || this.since < .35; }
   get speed() { return this.mode === 'limp' ? this.rag.b.torso.v.length() : 0; } get whirl() { return this.mode === 'limp' ? this.rag.b.torso.o.y : 0; }
 
   // ---- limp
@@ -51,10 +51,11 @@ export class Skele extends THREE.Group {
   }
 
   step(dt) {
+    if (this.gold) { this.position.set(this.step_ * Math.cos(this.carried), 0, -this.step_ * Math.sin(this.carried)); this.rotation.set(0, this.carried, 0); return; }      // nothing moves him
     this.t += dt; const still = matchMedia('(prefers-reduced-motion: reduce)').matches, limp = this.mode === 'limp', u = this.look.userData.u; this.since = this.mode === 'stand' ? this.since + dt : 0;
     const wish = this.gape ?? (limp ? (this.held ? .30 : .12) + Math.min(.42, this.speed * .05) : 0); this.vj += ((wish - this.jaw) * 160 - this.vj * 13) * dt; this.jaw += this.vj * dt;
     if (limp) {
-      this.rag.step(dt, this.world); this.follow(); this.chinup(); this.free += dt; if (this.world.whirl) this.free = Math.min(this.free, 5); if (this.held) this.quiet = 0; else { this.quiet = this.rag.fast < 1.0 ? this.quiet + dt : 0; if ((this.quiet > .55 || this.free > 7) && !this.world.whirl) this.rise(); }
+      this.rag.step(dt, this.world); this.follow(); this.chinup(); this.free += dt; if (this.world.whirl) this.free = Math.min(this.free, 5); if (this.held) this.quiet = 0; else { this.quiet = this.rag.fast < 1.0 ? this.quiet + dt : 0; if ((this.quiet > .55 || this.free > 7) && !this.world.whirl) this.rise(...this.gentle()); }
       u.uBoil.value = Math.floor(this.t * 7) % 61; return;
     }
     if (this.lift > 0 || this.vy > 0) this.vy -= 15 * dt; this.lift += this.vy * dt; if (this.lift <= 0) { if (this.vy < -.7) { this.landed(-this.vy); this.vs -= this.vy * 1.5; this.vj += 3; } this.lift = 0; this.vy = Math.max(0, -this.vy * .22 - .12); }
@@ -63,8 +64,9 @@ export class Skele extends THREE.Group {
     const rate = this.dizzy > .05 || this.ride > .05 ? 24 : this.work && this.work.t > .38 && this.work.t < .62 ? 30 : 15, beat = Math.floor(this.t * rate); if (beat !== this.beat || still || this.mode === 'rise') { this.beat = beat; this.pose(still ? 0 : this.t); u.uBoil.value = Math.floor(this.t * 7) % 61; u.uAlive.value = still ? 0 : .011; }
     this.tumble.quaternion.identity(); this.tumble.position.copy(MID); this.tumble.position.y += this.lift; const s = Math.max(-.22, Math.min(.30, this.squash)); this.scale.set(1 + s * .45, 1 - s, 1 + s * .45); if (this.spot) { this.position.copy(this.spot); if (this.mode === 'skate') this.rotation.copy(this.lean3 ??= new THREE.Euler()).set(this.tilt.x, this.tilt.y, this.tilt.z); else this.rotation.set(0, 0, 0); } else { this.position.set(this.step_ * Math.cos(this.carried), 0, -this.step_ * Math.sin(this.carried)); this.rotation.set(0, this.carried, 0); }
     if (this.mode === 'rise') {                 // out of the heap: he gathers himself, hops, and is back
-      this.up += dt; const k = Math.min(1, this.up / this.upFor), move = ease(.24, 1, k), turn = ease(.08, .88, k), limb = ease(0, .62, k), [p0, q0] = this.from[0], far = p0.distanceTo(this.tumble.position); this.nodes.forEach((g, i) => { const [p, q] = this.from[i], e = i ? limb : 0; if (i) { g.position.lerpVectors(p, g.position.clone(), e); g.quaternion.copy(q.clone().slerp(g.quaternion, e)); } });
-      this.tumble.position.lerpVectors(p0, this.tumble.position.clone(), move); this.tumble.position.y += (this.spot ? .30 + far * .13 : .55 + far * .30) * this.hop * 4 * move * (1 - move); this.tumble.quaternion.copy(q0.clone().slerp(new THREE.Quaternion(), turn)); if (k >= 1) { this.mode = this.spot ? 'skate' : 'stand'; this.since = 0; this.landed(1.7); this.vs += 2.4; this.vj += 3; this.beat = -1; }
+      this.up += dt; const k = Math.min(1, this.up / this.upFor), flown = this.hop > 1.5, move = ease(flown ? .16 : .24, 1, k), turn = ease(flown ? .20 : .08, .88, k), limb = ease(0, .62, k), [p0, q0] = this.from[0], far = p0.distanceTo(this.tumble.position); this.nodes.forEach((g, i) => { const [p, q] = this.from[i], e = i ? limb : 0; if (i) { g.position.lerpVectors(p, g.position.clone(), e); g.quaternion.copy(q.clone().slerp(g.quaternion, e)); } });
+      this.tumble.position.lerpVectors(p0, this.tumble.position.clone(), move); this.tumble.position.y += (this.spot ? .30 + far * .13 : .55 + far * .30) * this.hop * 4 * move * (1 - move) + (flown ? .95 * ease(0, .24, k) * (1 - ease(.5, 1, k)) : 0);      // carried, he is lifted before he is turned upright
+      this.tumble.quaternion.copy(q0.clone().slerp(new THREE.Quaternion(), turn)); if (k >= 1) { this.mode = this.spot ? 'skate' : 'stand'; this.since = 0; this.landed(1.7); this.vs += 2.4; this.vj += 3; this.beat = -1; }
     }
   }
   chinup() { const j = Math.max(-.02, Math.min(1.1, this.jaw)); this.chin.rotation.x = j * .34; this.chin.position.y = 2.26 - JOINT.head.y - j * .24; }
