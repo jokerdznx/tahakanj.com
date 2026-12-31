@@ -1,10 +1,12 @@
 // The first page: the skele on his podium, the name in big letters, a toy for every project and the sign to the skins.
 import * as THREE from 'three';
 import { clay, model, plain, sky } from './clay.js';
+import { Smoke, discs, notes, peek } from './show.js';
 import { Skele, ease } from './skele.js';
 
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), V = (x, y, z) => new THREE.Vector3(x, y, z), PINK = '#ffb9f8', FLOOR = -1;
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), touch = matchMedia('(hover: none)'), V = (x, y, z) => new THREE.Vector3(x, y, z), PINK = '#ffb9f8', FLOOR = -1;
 export const EMBER = V(1.3736, .1922, .6086);      // where the Doctor's cigarette glows, in his own measure (toys.py)
+const BEAK = V(-1.24, -.28, .64), PIPE = V(.385, .965, .075), GRILLE = V(0, .22, .12), WIDE_ = { reformed: 1.24, axle: .80, oasis: 1.16 }, TOP = { reformed: 1.02, axle: 1.0, oasis: .90, skins: 1.06 };      // where the smoke and the notes come out, and how high the figures are
 export const spring = (o, k, to, dt, stiff = 120, loose = 9) => { const v = o['v' + k] = ((o['v' + k] || 0) + (to - (o[k] || 0)) * stiff * dt) * Math.exp(-dt * loose); o[k] = (o[k] || 0) + v * dt; return o[k]; };
 
 export function backdrop(colour, { floor = FLOOR, back = -4.4, bend = 2.6, wide = 34, front = 9, high = 12 } = {}) {      // floor and wall in one sheet, pressed flat by hand
@@ -22,7 +24,7 @@ const PLANS = { rocket: [.166, .188, .188, .24], house: [.056, .238, .184, .30],
 export const TOYS = { reformed: { name: 'Reformed Playhouse', size: .375, foot: 1.5 }, axle: { name: 'Axle', size: .98, foot: 0 }, oasis: { name: 'Oasis', size: .90, foot: 0 }, skins: { name: 'Skins museum', size: .90, foot: 0 } };
 export async function toy(key, look) {          // one of the clay toys; its feet at 0
   const g = new THREE.Group(), body = new THREE.Group(), add = async (n, into = body) => { const m = new THREE.Mesh(await model(n), look); m.castShadow = m.receiveShadow = true; into.add(m); return m; }; g.add(body); g.userData = { key, body, wheels: [] };
-  if (key === 'reformed') await add('playhouse'); if (key === 'oasis') await add('oasis'); if (key === 'skins') await add('museum');
+  if (key === 'reformed') await add('playhouse'); if (key === 'oasis') { await add('oasis'); g.userData.discs = discs(body); } if (key === 'skins') await add('museum');
   if (key === 'axle') { await add('tractor'); for (const [n, x, y, z] of [['tyre1', -.30, .345, .27], ['tyre1', -.30, .345, -.27], ['tyre2', .36, .205, .235], ['tyre2', .36, .205, -.235]]) { const w = await add(n); w.position.set(x, y, z); w.userData.r = y; g.userData.wheels.push(w); } }
   const t = TOYS[key]; body.scale.setScalar(t.size); body.position.y = t.foot * t.size; return g;
 }
@@ -42,7 +44,7 @@ export class Home {
   more() {
     const look = clay({ bump: .62 }), ink = clay({ bump: .62, tint: '#5a1cae' }), iron = clay({ bump: .55, scale: 1.1 }), one = async n => { const m = new THREE.Mesh(await model(n), iron); m.castShadow = m.receiveShadow = true; return m; };
     const word = (k, names) => async () => { const g = new THREE.Group(); let w = 0; (await Promise.all(names.map(n => model(n)))).forEach((geo, i) => { const b = geo.boundingBox, m = new THREE.Mesh(geo, ink), h = new THREE.Group(); m.castShadow = m.receiveShadow = true; h.add(m); h.position.x = w - b.min.x; w += b.max.x - b.min.x + .055; g.add(h); this.props.push({ g: h, word: k, r: 0, y: 0, wob: .5 + .5 * ((i * 37) % 10) / 10 }); }); g.children.forEach(c => c.position.x -= (w - .055) / 2); const o = new THREE.Group(); o.add(g); o.userData.w = w; this.words[k] = o; this.scene.add(o); };
-    const todo = [['anvil', async () => { this.anvil = await one('anvil'); this.anvil.visible = false; this.anvil.rotation.y = 2.4; this.shop.add(this.anvil); }], ['taha', word('taha', ['T', 'A1', 'H', 'A2'])], ['kanj', word('kanj', ['K', 'A3', 'N', 'J'])], ...Object.keys(TOYS).map(k => [k, async () => { const g = await toy(k, look); g.visible = false; this.scene.add(g); this.toys[k] = { key: k, g, r: 0, y: 0, grow: 1, yaw: 0 }; }]), ['plans', async () => { this.plans = await Promise.all(Object.entries(PLANS).map(async ([k, tops]) => ({ k, tops, parts: await Promise.all(tops.map((_, i) => one(k + i))) }))); [this.flame, this.legs] = await Promise.all([one('flame'), one('legs')]); this.flame.castShadow = false; }], ['ufo', async () => { const g = new THREE.Group(); g.add(await one('ufo')); g.visible = false; this.scene.add(g); this.ufo = { g, on: false, wait: 7 }; }]];
+    const todo = [['anvil', async () => { this.anvil = await one('anvil'); this.anvil.visible = false; this.anvil.rotation.y = 2.4; this.shop.add(this.anvil); }], ['taha', word('taha', ['T', 'A1', 'H', 'A2'])], ['kanj', word('kanj', ['K', 'A3', 'N', 'J'])], ...Object.keys(TOYS).map(k => [k, async () => { const g = await toy(k, look); g.visible = false; this.scene.add(g); this.toys[k] = { key: k, g, r: 0, y: 0, grow: 1, yaw: 0 }; }]), ['plans', async () => { this.plans = await Promise.all(Object.entries(PLANS).map(async ([k, tops]) => ({ k, tops, parts: await Promise.all(tops.map((_, i) => one(k + i))) }))); [this.flame, this.legs] = await Promise.all([one('flame'), one('legs')]); this.flame.castShadow = false; }], ['ufo', async () => { const g = new THREE.Group(); g.add(await one('ufo')); g.visible = false; this.scene.add(g); this.ufo = { g, on: false, wait: 7 }; }], ['shows', async () => { this.names = { reformed: new Smoke(this.scene, 'reformed', WIDE_.reformed, '#7426cf'), axle: new Smoke(this.scene, 'Axle', WIDE_.axle, '#433c50'), oasis: await notes(this.scene) }; }], ['peek', async () => { const wait = () => this.toys.skins ? peek(this.toys.skins.g.userData.body).then(p => this.door = p) : new Promise(f => setTimeout(f, 80)).then(wait); await wait(); }]];
     const next = async () => { const job = todo.shift(); if (!job) return; if (slow) await new Promise(r => setTimeout(r, slow * 1000 * (.5 + Math.random()))); try { await job[1](); this.have[job[0]] = true; this.arrange(); if (this.skipped) this.reveal(job[0], true); } catch (e) { console.error('home: ' + job[0], e); } return next(); }; for (let i = 0; i < 3; i++) next();
   }
   reveal(k, at_once) {
@@ -89,6 +91,14 @@ export class Home {
         spring(a, 'q', 0, dt, 230, 10); spring(a, 'turn', yaw, dt, 90, 13); const q = a.q + stretch; g.scale.set(SMALL * (1 + q * .5), SMALL * (1 - q), SMALL * (1 + q * .5)); g.rotation.set(0, a.turn, lean); return true;
       } return this.gone(a);
     });
+  }
+  // ---- the four figures. Where nobody can point at them (a phone), they take turns
+  perform(dt) {
+    const n = this.names, A = this.tmp ??= V(0, 0, 0), T = this.tmp2 ??= V(0, 0, 0); if (touch.matches && this.done) { this.turn = (this.turn || 0) + dt; } const own = touch.matches && !this.hover && (this.turn % 5.5) > 2.7 ? ['oasis', 'skins'][Math.floor(this.turn / 5.5) % 2] : this.hover;
+    for (const k in this.toys) {
+      const p = this.toys[k], b = p.g.userData.body, on = own === k; if (!p.at) continue; if (k === 'oasis') p.g.userData.discs.spin(dt, this.clock, on); if (k === 'skins') this.door?.step(dt, this.clock, on); if (!n || !n[k]) continue; if (p.in > .9) n[k].on = true; const z = p.size;
+      p.g.updateWorldMatrix(true, true); b.localToWorld(A.copy(k === 'reformed' ? BEAK : k === 'axle' ? PIPE : GRILLE)); const w = z * (this.tall ? .80 : 1), room = this.half * (this.dist - p.at.z) / this.dist - WIDE_[k] * w / 2 - .10; T.set(Math.max(-room, Math.min(room, p.at.x + (k === 'axle' ? .10 : 0) * z)), p.at.y + (TOP[k] + (k === 'axle' ? .36 : .30)) * z, p.at.z + .05); if (k === 'oasis') n[k].step(dt, this.clock, A, T, w, WIDE_.oasis, on); else n[k].step(dt, this.clock, A, T, w, on);
+    }
   }
   // ---- and now and then somebody else comes by, behind his back
   visit(dt) {
@@ -156,6 +166,6 @@ export class Home {
     const m = this.m4 ??= new THREE.Matrix4(), q = this.q4 ??= new THREE.Quaternion(), z = V(1, 1, 1), draw = (mesh, list, f) => { list.forEach((b, i) => { if (b.p.y > -50) { b.p.addScaledVector(b.v, dt); f(b); } m.compose(b.p, q, z.setScalar(Math.max(b.s, .001))); mesh.setMatrixAt(i, m); }); mesh.instanceMatrix.needsUpdate = true; };
     draw(this.crumbs, this.bits, b => { b.v.y -= 9.5 * dt; const f = Math.hypot(b.p.x, b.p.z) < 1.6 ? 0 : FLOOR; if (b.p.y < f + .03 && b.v.y < 0 && b.p.y > f - .3) { b.p.y = f + .03; b.v.y *= -.32; b.v.x *= .55; b.v.z *= .55; b.s -= dt * .35; if (b.s < .08) b.p.y = -99; } if (b.p.y < -9) b.p.y = -99; }); draw(this.sparks, this.hot, b => { b.v.y -= 9 * dt; b.s -= dt * .9; if (b.s < .05) b.p.y = -99; });
     draw(this.clouds, this.fog, b => { b.t += dt; b.v.multiplyScalar(Math.exp(-dt * 2.6)); b.v.y += dt * .35; b.s += dt * (b.t < .45 ? .16 : -.30) * (b.much ?? 1); if (b.p.y < .06 && Math.hypot(b.p.x, b.p.z) < 1.6 && b.v.y < 0) b.v.y = .1; if (b.s < .012) b.p.y = -99; });
-    this.open(dt); this.forge(dt); this.toil(dt); this.fall(dt); this.act(dt); this.visit(dt); this.look_(); this.shake *= Math.exp(-dt * 7); if (this.eye && !this.busy) { const c = this.camera; c.position.set(this.eye.x + this.mx * .22, this.eye.y - this.my * .10 + Math.sin(this.clock * 60) * this.shake * .035, this.eye.z); c.lookAt(this.aim); }
+    this.open(dt); this.forge(dt); this.toil(dt); this.fall(dt); this.act(dt); this.visit(dt); this.perform(dt); this.look_(); this.shake *= Math.exp(-dt * 7); if (this.eye && !this.busy) { const c = this.camera; c.position.set(this.eye.x + this.mx * .22, this.eye.y - this.my * .10 + Math.sin(this.clock * 60) * this.shake * .035, this.eye.z); c.lookAt(this.aim); }
   }
 }

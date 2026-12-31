@@ -36,10 +36,9 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .btn { display: inline-flex; align-items: center; height: 48px; margin-top: 20px; padding: 0 20px; font: 400 20px/1 Lilita, sans-serif; text-decoration: none; }
 
 .tag { position: fixed; left: 0; top: 0; text-decoration: none; font: 400 20px/1 Lilita, sans-serif; white-space: nowrap; }
-.tag span { position: absolute; transform: translate(calc(-50% + var(--dx, 0px)), -100%); padding: 8px 12px; border-radius: var(--pressed); transition: background-color .12s var(--ease), color .12s var(--ease); }
+.tag span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }      /* the figures write their names themselves; this one is read aloud */
 .tag::before { content: ''; position: absolute; width: var(--w, 120px); height: var(--h, 120px); transform: translate(-50%, -8px); }
-.tag:hover span, .tag:focus-visible span { background: var(--ink); color: var(--paper); }
-.tag:focus-visible { outline: none; }
+.tag:focus-visible { outline: none; } .tag:focus-visible::before { outline: 4px solid var(--ink); border-radius: var(--pressed); }
 
 .card { position: fixed; left: var(--edge); bottom: var(--edge); width: min(20.5em, 100vw - 2 * var(--edge)); }
 .card h2 { font: 400 60px/.95 Lilita, sans-serif; margin-bottom: 12px; }
@@ -84,7 +83,6 @@ body.moving[data-room] .home-only, body.moving[data-room] .room-only, body.movin
 }
 @media (max-aspect-ratio: 95/100) {
   :root { --u: min(16.27vh, 34.1vw); --head: 1.53; }
-  .tag { font-size: 16px; } .tag span { transform: translate(calc(-50% + var(--dx, 0px)), 0); width: min-content; text-align: center; white-space: normal; padding: 4px 8px; }
   .tag::before { transform: translate(-50%, -100%); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
