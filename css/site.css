@@ -1,0 +1,92 @@
+@font-face { font-family: Lilita; src: url(../fonts/LilitaOne-Regular.ttf) format('truetype'); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 500; src: url(../fonts/Barlow-500.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 600; src: url(../fonts/Barlow-600.woff2) format('woff2'); font-display: swap; }
+/* sizes: 16 18 20 24 36 60. everything else sits on a grid of 4. --pressed: corners no two of which are alike, as when one presses clay flat */
+:root { --ink: #1a0b2e; --paper: #f7f4ec; --sun: #ffd84a; --text: var(--ink); --on: var(--paper); --edge: 32px; --pressed: 12px 16px 14px 18px; --ease: cubic-bezier(.2, .7, .2, 1); }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #ffb9f8; color: var(--text); font: 500 18px/1.45 Barlow, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body[data-room='skins'], body[data-item='reformed'] { --text: var(--paper); --on: var(--ink); }
+#world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline: none; }
+[data-room='home'] #world:not(.near) { cursor: default; }
+#world:focus-visible { box-shadow: inset 0 0 0 4px var(--text); }
+.holding #world.near, .holding:not([data-room='home']) #world { cursor: grabbing; }
+a { color: inherit; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; display: block; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* his skull fills up while he loads, in the place where his head will be. --u: one unit of the scene, as in home.js */
+:root { --u: min(19.65vh, 12.55vw); --head: 1.30; }
+.load { position: fixed; inset: 0; z-index: 5; background: #ffb9f8; transition: opacity .3s var(--ease), visibility .3s; }
+.load svg { position: absolute; left: calc(50% + .08 * var(--u)); top: calc(50% - var(--head) * var(--u)); width: calc(1.03 * var(--u)); height: calc(1.22 * var(--u)); transform: translate(-50%, -50%); stroke: none; } .load .bone { fill: #f08fe2; } .load .fill { fill: var(--paper); clip-path: inset(calc(100% - 100% * var(--loaded, 0)) 0 0 0); transition: clip-path .2s var(--ease); } .load g { fill: var(--ink); }
+.up .load { opacity: 0; visibility: hidden; }
+
+.top { position: fixed; z-index: 2; inset: 0 0 auto; display: flex; justify-content: flex-end; align-items: center; height: 88px; padding: 0 var(--edge); pointer-events: none; font-weight: 600; }
+.top .who, .top .back { position: absolute; left: var(--edge); }
+.top a { pointer-events: auto; text-decoration: none; }
+.top nav { display: flex; gap: 28px; opacity: 0; visibility: hidden; transition: opacity .2s var(--ease), visibility .2s; }
+.top nav a { padding: 8px 0; border-bottom: 2px solid transparent; transition: border-color .12s var(--ease); }
+.top nav a:hover, .top nav a:focus-visible { border-color: currentColor; outline: none; }
+.top .back { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 20px 0 12px; font: 400 20px/1 Lilita, sans-serif; }
+
+.btn, .back, .turns button { background: var(--text); color: var(--on); border-radius: var(--pressed); transition: background-color .12s var(--ease), color .12s var(--ease), transform .08s var(--ease); }
+.btn:hover, .back:hover, .turns button:hover, .btn:focus-visible, .back:focus-visible, .turns button:focus-visible { background: var(--sun); color: var(--ink); }
+.btn:active, .back:active, .turns button:active { transform: scale(.96); }
+.btn:focus-visible, .turns button:focus-visible, .back:focus-visible { outline: 4px solid var(--text); outline-offset: 4px; }
+.btn { display: inline-flex; align-items: center; height: 48px; margin-top: 20px; padding: 0 20px; font: 400 20px/1 Lilita, sans-serif; text-decoration: none; }
+
+.tag { position: fixed; left: 0; top: 0; text-decoration: none; font: 400 20px/1 Lilita, sans-serif; white-space: nowrap; }
+.tag span { position: absolute; transform: translate(calc(-50% + var(--dx, 0px)), -100%); padding: 8px 12px; border-radius: var(--pressed); transition: background-color .12s var(--ease), color .12s var(--ease); }
+.tag::before { content: ''; position: absolute; width: var(--w, 120px); height: var(--h, 120px); transform: translate(-50%, -8px); }
+.tag:hover span, .tag:focus-visible span { background: var(--ink); color: var(--paper); }
+.tag:focus-visible { outline: none; }
+
+.card { position: fixed; left: var(--edge); bottom: var(--edge); width: min(20.5em, 100vw - 2 * var(--edge)); }
+.card h2 { font: 400 60px/.95 Lilita, sans-serif; margin-bottom: 12px; }
+.skin p { font-weight: 600; }
+.skin .why { font-weight: 500; }
+.plate { width: fit-content; margin-top: 12px; padding: 2px 12px 3px; background: #1f1f1e; color: #f1f1f1; border: 2px solid #a5a29b; border-radius: 5px; }      /* the name plate, as it sits on the gun */
+.skin dl { position: fixed; right: calc(var(--edge) + 164px); bottom: var(--edge); display: flex; gap: 40px; }
+.skin dt { font-weight: 600; font-size: 16px; }
+.skin dd { margin: 0; font: 400 36px/40px Lilita, sans-serif; font-variant-numeric: tabular-nums; }
+.skin dl > div { padding-bottom: 12px; }
+.float { position: relative; }
+.float::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #44c46a 0 7%, #9bd05a 7% 15%, #f2c53d 15% 38%, #ee8a3c 38% 45%, #dd4545 45%); }
+.float::after { content: ''; position: absolute; left: var(--at); bottom: -4px; width: 4px; height: 12px; margin-left: -2px; border-radius: 2px; background: var(--text); }
+.turns { position: fixed; right: var(--edge); bottom: var(--edge); display: flex; gap: 12px; }
+.turns button { width: 56px; height: 56px; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; }
+
+/* the floor plan of the museum */
+.all { display: none; font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 0; cursor: pointer; pointer-events: auto; transition: border-color .12s var(--ease); }
+.all:hover, .all:focus-visible { border-color: currentColor; outline: none; }
+[data-room='skins'] .all { display: block; }
+#plan { position: fixed; inset: 0; z-index: 3; overflow: auto; overscroll-behavior: contain; padding: 108px var(--edge) 64px; background: #1b0f36; color: var(--paper); opacity: 0; visibility: hidden; transition: opacity .2s var(--ease), visibility .2s; }
+.plan #plan { opacity: 1; visibility: visible; } .plan .top { z-index: 4; background: #1b0f36; } .plan .turns { visibility: hidden; }
+#plan { scrollbar-width: thin; scrollbar-color: #6d5aa0 transparent; } .plan #plan { display: grid; } #plan { grid-template-columns: repeat(5, 1fr); gap: 48px 20px; align-content: start; }
+#plan div, #plan ul { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; } #plan .two { grid-column: span 2; } #plan .three { grid-column: span 3; }
+#plan h3 { grid-column: 1 / -1; font: 400 24px/1 Lilita, sans-serif; margin-bottom: 16px; }
+#plan ul { list-style: none; padding: 0; row-gap: 28px; }
+#plan a { display: block; text-decoration: none; text-align: center; border-radius: var(--pressed); }
+#plan img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; transition: transform .2s var(--ease); } #plan a:hover img, #plan a:focus-visible img { transform: translateY(-4px); }
+#plan a { position: relative; } #plan i { position: absolute; left: 66%; top: 0; width: 44px; height: 44px; display: grid; place-items: center; background: #ffc22e; color: #3a1168; border-radius: 24px 21px 25px 20px; font: 400 20px/1 Lilita, sans-serif; }
+#plan b, #plan span { display: block; } #plan b { margin-top: 8px; font-weight: 600; } #plan span { font-size: 16px; }
+#plan a:focus-visible { outline: 4px solid var(--sun); outline-offset: 4px; } #plan [aria-current] b { color: var(--sun); }
+
+.home-only, .room-only, .card { opacity: 0; visibility: hidden; transition: opacity .2s var(--ease), visibility .2s, background-color .12s var(--ease), color .12s var(--ease), transform .08s var(--ease); }
+.tag.home-only { transition: opacity .2s var(--ease), visibility .2s; }
+[data-room='home'] .home-only.in, [data-room]:not([data-room='home']) .room-only, .card.on, .top nav.in, [data-room]:not([data-room='home']) .top nav { opacity: 1; visibility: visible; }
+body.moving[data-room] .home-only, body.moving[data-room] .room-only, body.moving .card, body.moving[data-room] .top nav, body.close .card, body.close[data-room] .top nav { opacity: 0; visibility: hidden; }
+
+@media (max-width: 1100px) { #plan { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 940px) { .skin dl { position: static; margin-top: 20px; } }
+@media (max-width: 760px) {
+  #plan { grid-template-columns: repeat(2, 1fr); gap: 36px 12px; padding-top: 88px; } #plan ul { row-gap: 20px; } #plan .three { grid-column: 1 / -1; }
+  :root { --edge: 16px; } body { font-size: 16px; } .top { height: 64px; } .who { max-width: 10em; line-height: 1.2; } .top nav { gap: 20px; }
+  .card h2 { font-size: 36px; margin-bottom: 8px; } .btn { margin-top: 16px; }
+  .skin dl { margin-top: 16px; gap: 16px; } .skin dd { font-size: 20px; line-height: 24px; } .turns button { width: 48px; height: 48px; }
+}
+@media (max-aspect-ratio: 95/100) {
+  :root { --u: min(16.27vh, 34.1vw); --head: 1.53; }
+  .tag { font-size: 16px; } .tag span { transform: translate(calc(-50% + var(--dx, 0px)), 0); width: min-content; text-align: center; white-space: normal; padding: 4px 8px; }
+  .tag::before { transform: translate(-50%, -100%); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
